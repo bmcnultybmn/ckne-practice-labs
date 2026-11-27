@@ -1,14 +1,54 @@
-# Reference solution
+# Reference solution — learn the steps
 
-From the lab directory, with the lab environment selected:
+**Memory aid: Forward → Scrape → Choose → Record.**
+
+Start from the repository root with the exercise already set up. Open the lab shell:
 
 ```bash
-pod=$(kubectl -n kube-system get pod -l k8s-app=cilium -o jsonpath='{.items[0].metadata.name}')
-kubectl -n kube-system port-forward pod/"$pod" 19962:9962 > pf.log 2>&1 & pf=$!; trap 'kill "$pf" 2>/dev/null || true' EXIT
-for i in {1..15}; do if curl -fsS http://127.0.0.1:19962/metrics > metrics.txt; then break; fi; sleep 1; done
-metric=$(grep '^cilium_.*\(_total\|_count\)' metrics.txt | head -1 | cut -d'{' -f1 | cut -d' ' -f1 || true)
-printf 'METRIC=%s\n' "$metric" > answer.env
+./lab.sh shell 20
 ```
 
-Run the checker again after resources converge.
-This is a raw metrics investigation, not a full Prometheus deployment or PromQL alerting exercise. Counter deltas and interpretation are manual follow-ups.
+In this shell, `k` means kubectl scoped to the exercise namespace; files are saved in the exercise directory. Run each command separately and inspect its output. Do not memorize long shell scripts. Use the reference manifests as examples, and write your own YAML when repeating the lab.
+
+## 1. Find an agent
+
+```bash
+kubectl -n kube-system get pods -l k8s-app=cilium
+```
+
+## 2. Forward the metrics port in a second terminal
+
+Leave this terminal running. Confirm the agent's actual metrics port if forwarding fails.
+
+```bash
+kubectl -n kube-system port-forward ds/cilium 19962:9962
+```
+
+## 3. Save and inspect metrics in the lab shell
+
+```bash
+curl -fsS http://127.0.0.1:19962/metrics > metrics.txt
+grep '^cilium_' metrics.txt | head -20
+```
+
+## 4. Choose a counter and write the answer
+
+Write METRIC= followed by the actual metric name only, without labels. Generate traffic and compare counter values manually. Stop port forwarding with Ctrl+C.
+
+```bash
+nano answer.env
+cat answer.env
+```
+
+## Check your work
+
+Exit the lab shell to return to the repository root.
+
+```bash
+exit
+./lab.sh check 20 --verbose
+```
+
+**Limitations:** Raw metrics exercise, not a full Prometheus deployment; counter changes are manual follow-ups.
+
+The original automation remains in solve.sh; use `./lab.sh solve 20 --yes` only if you intentionally want to apply the automated reference answer on a disposable cluster. Manual commands have not been tested live on KodeKloud.
