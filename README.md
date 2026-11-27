@@ -4,6 +4,10 @@
 
 **Status:** initial development release. Shell syntax, manifest YAML parsing and mocked checker behavior are tested locally; no live Kubernetes, Docker or KodeKloud tests have been performed. The advanced exercises have documented prerequisites and limitations. See [environment guide](environments/README.md) before starting.
 
+## Which KodeKloud playground should I open?
+
+**[Setup guide: all 22 exercises, playground links and exact setup commands](SETUP.md)**. Start here before opening a playground. The guide distinguishes standard Kubernetes, Ubuntu/Docker/Kind and Istio environments, and flags labs needing extra infrastructure.
+
 ## Start here: Service troubleshooting
 
 Open a disposable KodeKloud Kubernetes multi-node playground (or another test cluster). Ensure Python 3 and kubectl are present. Clone this repository or unpack the ZIP, then:
@@ -43,22 +47,15 @@ Each check runs independently against the actual resources or requested answer f
 ./lab.sh reset 09 --yes          # clean and recreate
 ```
 
-Run commands from the repository root. `--yes` acknowledges that the cluster is disposable. `shell` launches a normal Bash shell with helpers and can modify the cluster if you run commands. Keep work in the lab namespace. Files such as `answer.env`, `capture.txt` and `trace.json` must be saved inside the exercise directory. Avoid committing generated files or secrets. Questions intentionally don't reveal the solution unless requested. The repository is public-ready but is not itself published by the archive.
+Run commands from the repository root. `--yes` acknowledges that the cluster is disposable. `shell` launches a normal Bash shell with helpers and can modify the cluster if you run commands. Keep work in the lab namespace. Files such as `answer.env`, `capture.txt` and `trace.json` must be saved inside the exercise directory. Avoid committing generated files or secrets. Questions intentionally don't reveal the solution unless requested. The repository is public; clone it directly from GitHub.
 
 ## Suggested order
 
 Start with 09, 06, 10 and 08 to get used to the workflow. Then 01, 02, 04, 07, 16, 22, 11 and 18. Move to the advanced profiles after the first Cilium lab succeeds. The `list` command shows every exercise with the environment name. The mapping follows the 22 competencies grouped in the five published CKNE domains: core infrastructure and CNI (15%), services/DNS (25%), advanced traffic (20%), network security/policy (25%) and observability (15%). Source: https://training.linuxfoundation.org/kubernetes-network-engineer-program/ and https://www.cncf.io/training/certification/ckne/.
 
-## Publish your own public copy
-
-On a machine with Git and GitHub CLI, authenticated to the intended account:
+## Clone this repository
 
 ```bash
-git init -b main
-git add .
-git commit -m "Initial CKNE tutorial labs"
-gh auth login
-gh repo create ckne-practice-labs --public --source=. --remote=origin --push
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
 ```
-
-Review the contents before publishing. This package contains no account credentials or personal details. Then use the URL GitHub returns with `git clone` in your KodeKloud environments.
