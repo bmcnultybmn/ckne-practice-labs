@@ -59,3 +59,25 @@ Exit the lab shell to return to the repository root. Repeat the checker after ea
 ```
 
 These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+
+### Check directly inside the debug pod
+
+From the control-plane terminal, inside this exercise directory:
+
+```bash
+./check-pod.sh
+```
+
+Or from the repository root:
+
+```bash
+./exercises/03-packet-tools/check-pod.sh
+```
+
+The script runs its checks inside pod `debug` in namespace `ckne-03`. It looks for the existing capture at `/tmp/trace.txt`, `/tmp/trace`, `/tmp/capture.txt` or `capture.txt`. If you saved it somewhere else, supply the path:
+
+```bash
+./check-pod.sh /tmp/mycapture.txt
+```
+
+It checks the live route table, TCP flags and port 80 in your existing text capture, and reports remaining objectives. It does not generate traffic or alter your files. For the original saved-file checklist, copy the evidence into this exercise directory and run `./check.sh` (equivalent to `../../lab.sh check 03`). A live route check does not establish that routes.txt was saved. Neither checker establishes capture provenance. The pod checker is not yet live-tested in KodeKloud.
