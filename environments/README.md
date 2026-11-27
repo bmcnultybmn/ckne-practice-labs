@@ -1,5 +1,7 @@
 # Choose an environment
 
+For direct KodeKloud playground links and commands for each of the 22 exercises, start with the [setup guide](../SETUP.md).
+
 Only use disposable training infrastructure. `./lab.sh env PROFILE --yes` is explicit permission to modify the sandbox. Never run cluster-wide exercises in production or shared clusters. Each lab gets its own `ckne-NN` namespace; run cleanup before switching contexts. Do not run multiple cluster-wide labs simultaneously.
 
 | Profile | Host | Exercises |
