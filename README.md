@@ -49,9 +49,38 @@ Each check runs independently against the actual resources or requested answer f
 
 Run commands from the repository root. `--yes` acknowledges that the cluster is disposable. `shell` launches a normal Bash shell with helpers and can modify the cluster if you run commands. Keep work in the lab namespace. Files such as `answer.env`, `capture.txt` and `trace.json` must be saved inside the exercise directory. Avoid committing generated files or secrets. Questions intentionally don't reveal the solution unless requested. The repository is public; clone it directly from GitHub.
 
-## Suggested order
+## Recommended study order — all 22 exercises
 
-Start with 09, 06, 10 and 08 to get used to the workflow. Then 01, 02, 04, 07, 16, 22, 11 and 18. Move to the advanced profiles after the first Cilium lab succeeds. The `list` command shows every exercise with the environment name. The mapping follows the 22 competencies grouped in the five published CKNE domains: core infrastructure and CNI (15%), services/DNS (25%), advanced traffic (20%), network security/policy (25%) and observability (15%). Source: https://training.linuxfoundation.org/kubernetes-network-engineer-program/ and https://www.cncf.io/training/certification/ckne/.
+Work through these in sequence rather than numerical order. Start with familiar Kubernetes networking, then learn Cilium and progress to specialist environments. Group exercises by profile to avoid unnecessary cluster rebuilds. Clean up each exercise before starting the next.
+
+| Order | Exercise | Topic | Environment profile |
+|---:|---:|---|---|
+| 1 | 09 | Service troubleshooting | standard |
+| 2 | 06 | Layer 4 Services | standard |
+| 3 | 10 | Endpoints and readiness | standard |
+| 4 | 08 | CoreDNS | standard |
+| 5 | 03 | Linux packet troubleshooting | standard |
+| 6 | 01 | Cilium installation | bare |
+| 7 | 02 | IPAM and CIDR allocation | cilium |
+| 8 | 04 | Pod connectivity | cilium |
+| 9 | 07 | kube-proxy replacement | cilium |
+| 10 | 16 | Network policies | cilium |
+| 11 | 22 | Hubble traffic auditing | cilium |
+| 12 | 11 | Gateway API | cilium |
+| 13 | 18 | Gateway TLS | cilium |
+| 14 | 20 | Prometheus network metrics | cilium |
+| 15 | 14 | Egress gateways | cilium |
+| 16 | 17 | WireGuard encryption | cilium |
+| 17 | 05 | Multus secondary interfaces | multus |
+| 18 | 13 | BGP advertisements | bgp |
+| 19 | 15 | ClusterMesh | multicluster |
+| 20 | 19 | Istio authentication/authorisation | istio |
+| 21 | 21 | Distributed tracing | istio |
+| 22 | 12 | Inference routing | inference |
+
+**Playground sequence:** Kubernetes multi-node → Ubuntu/Docker/Kind → Istio → Ubuntu/Docker/Kind for inference. See [SETUP.md](SETUP.md) for direct playground links and exact setup commands. Labs 13, 21 and 12 require additional infrastructure; they can be deferred if blocked.
+
+This is a recommended learning sequence, not official exam ordering. The mapping follows the 22 competencies grouped in the five published CKNE domains: core infrastructure and CNI (15%), services/DNS (25%), advanced traffic (20%), network security/policy (25%) and observability (15%). Source: https://training.linuxfoundation.org/kubernetes-network-engineer-program/ and https://www.cncf.io/training/certification/ckne/.
 
 ## Clone this repository
 
