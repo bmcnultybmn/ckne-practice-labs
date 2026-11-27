@@ -3,5 +3,5 @@ prepare(){
   :
 }
 evaluate(){
-  criterion 'Metric exists in live scrape' 'metric_answer'
+  criterion 'Metric exists in saved agent scrape' 'metric_answer'
 }

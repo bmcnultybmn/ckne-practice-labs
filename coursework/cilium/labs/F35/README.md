@@ -13,7 +13,7 @@ The fixture contains web, Service web and clients allowed/denied in ckne-course,
 
 ## Task
 
-Inspect the Hubble server on the allowed client's node. Enter the word status printed after Healthcheck (Ok on healthy versions); if output differs, use the actual value.
+Inspect the Hubble server on the allowed client's node. Enter the last word on the Healthcheck line (Ok on healthy versions); if output differs, use the actual value.
 
 ## Follow along
 

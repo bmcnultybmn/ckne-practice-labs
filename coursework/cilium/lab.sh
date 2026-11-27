@@ -27,7 +27,7 @@ observe(){ observe_from allowed "$@"; }
 route_accepted(){ k get httproute "$1" -o json | python3 -c 'import json,sys; sys.exit(not any(c["type"]=="Accepted" and c["status"]=="True" for p in json.load(sys.stdin).get("status",{}).get("parents",[]) for c in p.get("conditions",[])))'; }
 ready_eps(){ k get endpointslice -l "kubernetes.io/service-name=$1" -o json | python3 -c 'import json,sys; sys.exit(not any(e.get("conditions",{}).get("ready") for s in json.load(sys.stdin)["items"] for e in s["endpoints"]))'; }
 tls_http(){ local ip; ip=$(k get svc cilium-gateway-secure -o jsonpath='{.spec.clusterIP}') || return 1; k exec allowed -- curl -kfsS --max-time 6 --resolve "web.ckne.test:443:$ip" https://web.ckne.test >/dev/null; }
-metric_answer(){ local metric scrape pod; read -r -p 'Metric name: ' metric || return 42; [[ $metric =~ ^cilium_[a-zA-Z0-9_]+$ ]] || return 1; pod=$(agent_name allowed); scrape=$(kubectl get --raw "/api/v1/namespaces/kube-system/pods/$pod:9962/proxy/metrics") || { echo "  Agent metrics API proxy unavailable; use port-forward to inspect."; return 42; }; grep -Eq "^${metric}([ {]|$)" <<<"$scrape"; }
+metric_answer(){ local metric; read -r -p 'Metric name: ' metric || return 42; [[ $metric =~ ^cilium_[a-zA-Z0-9_]+$ ]] || return 1; [[ -s "$work/metrics.txt" ]] || { echo "  Save the agent scrape to coursework/cilium/.work/metrics.txt first."; return 42; }; grep -Eq "^${metric}([ {]|$)" "$work/metrics.txt"; }
 saved_counter(){ local metric; read -r -p 'Counter name: ' metric || return 42; [[ $metric =~ ^cilium_[a-zA-Z0-9_]+$ ]] || return 1; grep -Fxq "# TYPE $metric counter" "$work/metrics.txt"; }
 current(){ k get ns "$ns" -o jsonpath='{.metadata.annotations.ckne-course/id}' 2>/dev/null || true; }
 fixture(){
@@ -54,6 +54,7 @@ start(){
   if [[ "$oldmode" != read || ${3:-} == reset ]]; then drop_ns; fixture; fi
   mkdir -p "$work"
   rm -f "$work/flows.txt" "$work/metrics.txt"
+  kubectl annotate ns "$ns" "ckne-course/id=incomplete" --overwrite
   prepare
   kubectl annotate ns "$ns" "ckne-course/id=$id" --overwrite
   echo "Ready: $id. Show question with ./coursework/cilium/lab.sh $id"
