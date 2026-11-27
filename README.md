@@ -4,6 +4,10 @@
 
 **Status:** initial development release. Shell syntax, manifest YAML parsing and mocked checker behavior are tested locally; no live Kubernetes, Docker or KodeKloud tests have been performed. The advanced exercises have documented prerequisites and limitations. See [environment guide](environments/README.md) before starting.
 
+## New: Cilium beginner mini-labs
+
+**[Start here for hands-on Cilium practice](cilium-labs/README.md).** Ten short guided drills on one existing Cilium cluster, with simple live checks and no answer files. Complete these before attempting the full Cilium exercises if the original labs feel too difficult.
+
 ## Which KodeKloud playground should I open?
 
 **[Setup guide: all 22 exercises, playground links and exact setup commands](SETUP.md)**. Start here before opening a playground. The guide distinguishes standard Kubernetes, Ubuntu/Docker/Kind and Istio environments, and flags labs needing extra infrastructure.
