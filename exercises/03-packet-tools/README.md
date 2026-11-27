@@ -11,3 +11,51 @@ Capture HTTP traffic from the debug pod to web. Save a readable packet trace in 
 
 Run `./lab.sh check 03` from the repository root.
 Text checks confirm expected output patterns, not provenance; inspect capture manually. iptables inspection is a follow-up, not a scored task.
+
+## Setup and practice workflow
+
+**Playground:** [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Profile: `standard`. See the [full setup guide](../../SETUP.md) for first-time host installation.
+
+Requires the netshoot debug pod created by setup; verify packet capture permission. No host-level firewall modifications are needed.
+
+From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+
+```bash
+./lab.sh preflight
+./lab.sh env standard --yes
+./lab.sh setup 03 --yes
+./lab.sh question 03
+./lab.sh check 03
+./lab.sh shell 03
+```
+
+The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+
+### Example investigation commands (not the solution)
+
+```bash
+k get pods,svc -o wide
+k exec debug -- ip addr
+k exec debug -- ip route
+k exec debug -- tcpdump -D
+k exec debug -- curl -I --max-time 5 http://web
+```
+
+Use two terminals: in the lab shell start a bounded tcpdump capture with a TCP/HTTP filter and redirect its output to capture.txt; generate HTTP traffic in the second terminal using kubectl -n ckne-03 exec debug -- curl http://web. Save the route table to routes.txt. Use timeout or a packet count to avoid hanging. The checker tests the saved evidence, not capture provenance.
+
+### Check progress and finish
+
+Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+
+```bash
+./lab.sh check 03 --verbose
+./lab.sh hint 03
+# Only if stuck, reveal the reference answer:
+./lab.sh solution 03
+# After completion, on the same disposable context:
+./lab.sh cleanup 03 --yes
+# Alternatively, to restart the current lab:
+# ./lab.sh reset 03 --yes
+```
+
+These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
