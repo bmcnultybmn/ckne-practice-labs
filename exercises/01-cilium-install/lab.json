@@ -3,6 +3,31 @@
   "environment": "bare",
   "checks": [
     {
+      "label": "Cilium Helm release uses pinned chart version",
+      "command": "require helm && helm list -n kube-system --filter '^cilium$' -o json | python3 -c 'import json,sys; a=json.load(sys.stdin); sys.exit(not any(r.get(\"name\")==\"cilium\" and r.get(\"chart\")==\"cilium-1.20.0\" and r.get(\"status\")==\"deployed\" for r in a))'",
+      "feedback": "Install the pinned Cilium Helm chart as release cilium in kube-system."
+    },
+    {
+      "label": "Kubernetes IPAM configured",
+      "command": "eq \"$(kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.ipam}')\" kubernetes",
+      "feedback": "Inspect the Cilium Helm IPAM values and ConfigMap."
+    },
+    {
+      "label": "Cilium kube-proxy replacement disabled",
+      "command": "eq \"$(kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.kube-proxy-replacement}')\" false",
+      "feedback": "Check kubeProxyReplacement in the Helm values."
+    },
+    {
+      "label": "Existing kube-proxy DaemonSet ready",
+      "command": "kubectl -n kube-system rollout status ds/kube-proxy --timeout=10s",
+      "feedback": "Retain the original kube-proxy DaemonSet."
+    },
+    {
+      "label": "One Cilium operator replica configured",
+      "command": "eq \"$(kubectl -n kube-system get deploy cilium-operator -o jsonpath='{.spec.replicas}')\" 1",
+      "feedback": "Check operator.replicas in the Helm chart."
+    },
+    {
       "label": "Cilium DaemonSet ready",
       "command": "cilium_ready",
       "feedback": "Inspect Cilium installation and agent pods."
