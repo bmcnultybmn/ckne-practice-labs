@@ -1,0 +1,26 @@
+{
+  "title": "Verify kube-proxy replacement",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "No kube-proxy DaemonSet",
+      "command": "out=$(kubectl -n kube-system get ds kube-proxy --ignore-not-found -o name) && [[ -z \"$out\" ]]",
+      "feedback": "Use the dedicated Cilium cluster, not Canal."
+    },
+    {
+      "label": "Replacement enabled",
+      "command": "eq \"$(kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.kube-proxy-replacement}')\" true",
+      "feedback": "Inspect the Cilium Helm setting."
+    },
+    {
+      "label": "Service reachable",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Expose the web deployment."
+    },
+    {
+      "label": "Status saved",
+      "command": "grep -qi KubeProxyReplacement status.txt",
+      "feedback": "Use cilium-dbg status from an agent."
+    }
+  ]
+}

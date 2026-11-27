@@ -1,0 +1,21 @@
+{
+  "title": "Find a slow hop with distributed tracing",
+  "environment": "istio",
+  "checks": [
+    {
+      "label": "Trace has multiple spans",
+      "command": "python3 -c 'import json; d=json.load(open(\"trace.json\"))[\"data\"]; assert d and len(d[0][\"spans\"])>=2'",
+      "feedback": "Export full Jaeger API JSON, not a screenshot."
+    },
+    {
+      "label": "Trace covers multiple services",
+      "command": "python3 -c 'import json; p=json.load(open(\"trace.json\"))[\"data\"][0][\"processes\"]; assert len({v[\"serviceName\"] for v in p.values()})>=2'",
+      "feedback": "Ensure propagation across service hops."
+    },
+    {
+      "label": "Slow service matches longest span",
+      "command": "python3 -c 'import json; t=json.load(open(\"trace.json\"))[\"data\"][0]; s=max(t[\"spans\"],key=lambda s:s[\"duration\"]); expected=t[\"processes\"][s[\"processID\"]][\"serviceName\"]; assert \"SLOW_SERVICE=\"+expected in open(\"answer.env\").read().splitlines()'",
+      "feedback": "Compare span duration and service name."
+    }
+  ]
+}

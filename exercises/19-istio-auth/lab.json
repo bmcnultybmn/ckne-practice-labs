@@ -1,0 +1,26 @@
+{
+  "title": "Enforce mTLS and service account authorization",
+  "environment": "istio",
+  "checks": [
+    {
+      "label": "STRICT mTLS configured",
+      "command": "eq \"$(json peerauthentication strict '{.spec.mtls.mode}')\" STRICT",
+      "feedback": "Create namespace-wide PeerAuthentication."
+    },
+    {
+      "label": "Authorization policy exists",
+      "command": "exists authorizationpolicy web-access",
+      "feedback": "Use the service account principal."
+    },
+    {
+      "label": "Allowed identity succeeds",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Check sidecar injection and service account."
+    },
+    {
+      "label": "Denied identity receives 403",
+      "command": "eq \"$(k exec denied -c denied -- curl -s -o /dev/null -w \"%{http_code}\" --max-time 8 http://web)\" 403",
+      "feedback": "Check AuthorizationPolicy scope and principals."
+    }
+  ]
+}

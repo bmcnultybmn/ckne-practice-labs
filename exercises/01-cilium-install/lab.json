@@ -1,0 +1,21 @@
+{
+  "title": "Install Cilium on an unconfigured cluster",
+  "environment": "bare",
+  "checks": [
+    {
+      "label": "Cilium DaemonSet ready",
+      "command": "cilium_ready",
+      "feedback": "Inspect Cilium installation and agent pods."
+    },
+    {
+      "label": "All nodes Ready",
+      "command": "kubectl wait --for=condition=Ready node --all --timeout=5s",
+      "feedback": "Inspect node conditions."
+    },
+    {
+      "label": "Web workload available",
+      "command": "k wait --for=condition=Available deployment/web --timeout=5s",
+      "feedback": "Check pod events and CNI readiness."
+    }
+  ]
+}

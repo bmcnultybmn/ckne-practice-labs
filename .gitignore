@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+exercises/*/answer.env
+exercises/*/capture.txt
+exercises/*/routes.txt
+exercises/*/status.txt
+exercises/*/metrics.txt
+exercises/*/flows.txt
+exercises/*/trace.json
+exercises/*/target.txt
+exercises/*/original-*.json
+exercises/*/original-values.yaml
+exercises/*/patch.json
+exercises/*/restore.json
+exercises/*/pf.log
+exercises/*/tls.key
+exercises/*/tls.crt

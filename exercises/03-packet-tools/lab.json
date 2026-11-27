@@ -1,0 +1,21 @@
+{
+  "title": "Investigate traffic using Linux network tools",
+  "environment": "standard",
+  "checks": [
+    {
+      "label": "Route table saved",
+      "command": "grep -Eq \"default|dev eth\" routes.txt",
+      "feedback": "Use ip route in the debug pod."
+    },
+    {
+      "label": "TCP traffic captured",
+      "command": "grep -Eq \"Flags \\[\" capture.txt",
+      "feedback": "Capture real HTTP traffic while tcpdump is running."
+    },
+    {
+      "label": "Port 80 visible in trace",
+      "command": "grep -Eq \"\\.80[ >:]\" capture.txt",
+      "feedback": "Filter for TCP port 80."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Repair readiness and endpoint availability",
+  "environment": "standard",
+  "checks": [
+    {
+      "label": "Readiness probe retained",
+      "command": "eq \"$(json deployment web '{.spec.template.spec.containers[0].readinessProbe.httpGet.path}')\" /",
+      "feedback": "Do not simply delete the probe."
+    },
+    {
+      "label": "Deployment available",
+      "command": "k wait --for=condition=Available deployment/web --timeout=5s",
+      "feedback": "Inspect readiness probe events."
+    },
+    {
+      "label": "HTTP works",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Check EndpointSlices."
+    }
+  ]
+}

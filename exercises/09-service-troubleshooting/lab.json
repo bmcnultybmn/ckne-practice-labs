@@ -1,0 +1,26 @@
+{
+  "title": "Repair a broken Service",
+  "environment": "standard",
+  "checks": [
+    {
+      "label": "Selector matches web",
+      "command": "eq \"$(json svc web '{.spec.selector.app}')\" web",
+      "feedback": "Compare Service selector and workload labels."
+    },
+    {
+      "label": "Target port correct",
+      "command": "eq \"$(json svc web '{.spec.ports[0].targetPort}')\" 80",
+      "feedback": "Check container listening port."
+    },
+    {
+      "label": "Ready EndpointSlice populated",
+      "command": "k get endpointslice -l kubernetes.io/service-name=web -o json | python3 -c 'import json,sys; sys.exit(not any(e.get(\"conditions\",{}).get(\"ready\") for s in json.load(sys.stdin)[\"items\"] for e in s[\"endpoints\"]))'",
+      "feedback": "Wait for endpoint reconciliation."
+    },
+    {
+      "label": "HTTP request succeeds",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Test from allowed client."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Configure a Cilium egress gateway",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "Gateway node selected",
+      "command": "kubectl get node -l ckne-egress=true -o name | grep -q node",
+      "feedback": "Label exactly one worker as gateway."
+    },
+    {
+      "label": "Egress policy exists",
+      "command": "kubectl get ciliumegressgatewaypolicy ckne-egress >/dev/null",
+      "feedback": "Create the cluster-scoped policy."
+    },
+    {
+      "label": "External HTTP works",
+      "command": "http allowed \"http://$(cat target.txt)/ckne14\" >/dev/null || http allowed \"http://$(cat target.txt)/\" >/dev/null",
+      "feedback": "Check policy and gateway SNAT."
+    },
+    {
+      "label": "Target sees gateway node source IP",
+      "command": "node=$(kubectl get node -l ckne-egress=true -o jsonpath='{.items[0].metadata.name}'); ip=$(kubectl get node \"$node\" -o jsonpath='{.status.addresses[?(@.type==\"InternalIP\")].address}'); k exec allowed -- curl -s --max-time 6 \"http://$(cat target.txt)/ckne14-$(date +%s)\" >/dev/null && docker logs --tail 1 ckne14-target 2>&1 | grep -Fq \"$ip \"",
+      "feedback": "Inspect nginx access logs and Cilium egress maps."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Inspect IPAM and validate Pod CIDRs",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "IPAM mode recorded",
+      "command": "grep -Fx \"IPAM_MODE=$(kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.ipam}')\" answer.env",
+      "feedback": "Inspect Cilium ConfigMap."
+    },
+    {
+      "label": "First worker CIDR recorded",
+      "command": "worker=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath='{.items[0].metadata.name}'); grep -Fx \"POD_CIDR=$(kubectl get node \"$worker\" -o jsonpath='{.spec.podCIDR}')\" answer.env",
+      "feedback": "Inspect node spec.podCIDR."
+    },
+    {
+      "label": "Pod IP recorded and inside its own node CIDR",
+      "command": "ip=$(k get pod -l app=web -o jsonpath='{.items[0].status.podIP}'); node=$(k get pod -l app=web -o jsonpath='{.items[0].spec.nodeName}'); cidr=$(kubectl get node \"$node\" -o jsonpath='{.spec.podCIDR}'); grep -Fx \"POD_IP=$ip\" answer.env && python3 -c 'import ipaddress,sys; sys.exit(not ipaddress.ip_address(sys.argv[1]) in ipaddress.ip_network(sys.argv[2]))' \"$ip\" \"$cidr\"",
+      "feedback": "Compare pod IP against its scheduled node, not necessarily the first worker."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Create ClusterIP and NodePort Services",
+  "environment": "standard",
+  "checks": [
+    {
+      "label": "ClusterIP type and port",
+      "command": "eq \"$(json svc web '{.spec.type}:{.spec.ports[0].port}:{.spec.ports[0].targetPort}')\" ClusterIP:8080:80",
+      "feedback": "Inspect Service ports and targetPort."
+    },
+    {
+      "label": "HTTP through ClusterIP",
+      "command": "http allowed http://web:8080 >/dev/null",
+      "feedback": "Verify Service selector and endpoints."
+    },
+    {
+      "label": "NodePort configured",
+      "command": "eq \"$(json svc web-node '{.spec.type}:{.spec.ports[0].nodePort}')\" NodePort:30081",
+      "feedback": "Create the second Service with specified NodePort."
+    }
+  ]
+}

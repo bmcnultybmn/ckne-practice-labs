@@ -1,0 +1,21 @@
+{
+  "title": "Create a custom CoreDNS hostname",
+  "environment": "standard",
+  "checks": [
+    {
+      "label": "Custom hostname configured",
+      "command": "kubectl -n kube-system get cm coredns -o jsonpath='{.data.Corefile}' | grep -q ckne-web.test",
+      "feedback": "Add hosts plugin entry; preserve fallthrough."
+    },
+    {
+      "label": "Custom hostname works",
+      "command": "http allowed http://ckne-web.test >/dev/null",
+      "feedback": "Check CoreDNS reload and configured address."
+    },
+    {
+      "label": "Ordinary DNS still works",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Retain original Kubernetes DNS functionality."
+    }
+  ]
+}

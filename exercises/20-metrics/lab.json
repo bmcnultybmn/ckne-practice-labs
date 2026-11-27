@@ -1,0 +1,21 @@
+{
+  "title": "Inspect Cilium Prometheus metrics",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "Metrics output contains Prometheus metadata",
+      "command": "grep -q \"^# HELP cilium_\" metrics.txt",
+      "feedback": "Scrape agent metrics endpoint port 9962."
+    },
+    {
+      "label": "Metric name recorded",
+      "command": "grep -Eq \"^METRIC=cilium_[a-zA-Z0-9_]+$\" answer.env",
+      "feedback": "Choose a real metric from the output."
+    },
+    {
+      "label": "Recorded metric exists in scrape",
+      "command": "metric=$(sed -n s/^METRIC=//p answer.env); [[ -n $metric ]] && grep -Eq \"^${metric}([ {]|$)\" metrics.txt",
+      "feedback": "Compare the metric name with scraped samples."
+    }
+  ]
+}

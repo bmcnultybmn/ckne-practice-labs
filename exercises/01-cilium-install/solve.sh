@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$LAB_ROOT/common.sh"
+helm repo add cilium https://helm.cilium.io/ --force-update
+helm upgrade --install cilium cilium/cilium -n kube-system --version 1.20.0 --set ipam.mode=kubernetes --set operator.replicas=1 --set kubeProxyReplacement=false --wait --timeout 8m
+kubectl wait --for=condition=Ready node --all --timeout=180s
+ready web

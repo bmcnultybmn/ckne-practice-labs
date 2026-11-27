@@ -1,0 +1,26 @@
+{
+  "title": "Route inference traffic to a model pool",
+  "environment": "inference",
+  "checks": [
+    {
+      "label": "InferencePool selects models",
+      "command": "need_crd inferencepools.inference.networking.k8s.io && eq \"$(json inferencepool models '{.spec.selector.matchLabels.app}')\" models",
+      "feedback": "Inspect the installed InferencePool API schema."
+    },
+    {
+      "label": "Pool targets port 8000",
+      "command": "eq \"$(json inferencepool models '{.spec.targetPorts[0].number}')\" 8000",
+      "feedback": "Use the v1 InferencePool targetPorts field."
+    },
+    {
+      "label": "Route references model pool",
+      "command": "eq \"$(json httproute models-route '{.spec.rules[0].backendRefs[0].kind}:{.spec.rules[0].backendRefs[0].name}')\" InferencePool:models",
+      "feedback": "Use the inference.networking.k8s.io backend group."
+    },
+    {
+      "label": "Route accepted by compatible controller",
+      "command": "k get httproute models-route -o json | python3 -c 'import json,sys; sys.exit(not any(c[\"type\"]==\"Accepted\" and c[\"status\"]==\"True\" for p in json.load(sys.stdin).get(\"status\",{}).get(\"parents\",[]) for c in p.get(\"conditions\",[])))'",
+      "feedback": "An inference-capable Gateway and endpoint picker are required."
+    }
+  ]
+}

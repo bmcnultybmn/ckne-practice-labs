@@ -1,0 +1,21 @@
+{
+  "title": "Connect two clusters and discover a remote service",
+  "environment": "multicluster",
+  "checks": [
+    {
+      "label": "Global service in both clusters",
+      "command": "for c in kind-ckne-mesh1 kind-ckne-mesh2; do kubectl --context \"$c\" -n \"$ns\" get svc web -o json | python3 -c 'import json,sys; sys.exit(json.load(sys.stdin)[\"metadata\"].get(\"annotations\",{}).get(\"service.cilium.io/global\")!=\"true\")' || exit 1; done",
+      "feedback": "Annotate both Services."
+    },
+    {
+      "label": "No local web pods in cluster one",
+      "command": "eq \"$(kubectl --context kind-ckne-mesh1 -n \"$ns\" get pod -l app=web -o name)\" \"\"",
+      "feedback": "Do not create a local backend."
+    },
+    {
+      "label": "Remote service serves HTTP",
+      "command": "kubectl --context kind-ckne-mesh1 -n \"$ns\" exec allowed -- curl -fsS --max-time 6 http://web >/dev/null",
+      "feedback": "Check ClusterMesh status and global endpoint discovery."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Enforce least-privilege network access",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "Policy exists",
+      "command": "exists networkpolicy web-policy",
+      "feedback": "Create an ingress policy."
+    },
+    {
+      "label": "Allowed client succeeds",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Allow role=allowed to port 80."
+    },
+    {
+      "label": "Denied client still resolves service",
+      "command": "k exec denied -- curl -sv --max-time 4 http://web 2>&1 | grep -Eq \"Trying|resolved\"",
+      "feedback": "DNS must remain usable."
+    },
+    {
+      "label": "Denied client blocked",
+      "command": "blocked_http denied http://web",
+      "feedback": "Check policy selector and denied client label."
+    }
+  ]
+}

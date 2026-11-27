@@ -1,0 +1,21 @@
+{
+  "title": "Route HTTP using Gateway API",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "Gateway exists",
+      "command": "exists gateway public",
+      "feedback": "Use the cilium GatewayClass."
+    },
+    {
+      "label": "HTTPRoute accepted",
+      "command": "k get httproute web-route -o json | python3 -c 'import json,sys; sys.exit(not any(c[\"type\"]==\"Accepted\" and c[\"status\"]==\"True\" for p in json.load(sys.stdin).get(\"status\",{}).get(\"parents\",[]) for c in p.get(\"conditions\",[])))'",
+      "feedback": "Check route parent and Gateway status."
+    },
+    {
+      "label": "Gateway serves backend",
+      "command": "http allowed http://cilium-gateway-public >/dev/null",
+      "feedback": "Check generated Service and controller events."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Audit permitted and denied network flows",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "Allowed request works",
+      "command": "http allowed http://web >/dev/null",
+      "feedback": "Check policy allowed selector."
+    },
+    {
+      "label": "Denied request blocked",
+      "command": "blocked_http denied http://web",
+      "feedback": "Generate a denied flow."
+    },
+    {
+      "label": "Forwarded flow captured",
+      "command": "grep -i \"$ns/\" flows.txt | grep -qi FORWARDED",
+      "feedback": "Inspect Hubble flows on the source or destination node."
+    },
+    {
+      "label": "Dropped flow captured",
+      "command": "grep -i \"$ns/\" flows.txt | grep -Eqi \"DROPPED|Policy denied\"",
+      "feedback": "Use verdict filtering and generate fresh traffic."
+    }
+  ]
+}

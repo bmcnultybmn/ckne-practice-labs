@@ -1,0 +1,41 @@
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata: {name: ckne-pool}
+spec:
+  blocks: [{cidr: 172.31.99.0/24}]
+  serviceSelector: {matchLabels: {advertise: ckne}}
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPAdvertisement
+metadata:
+  name: ckne-ad
+  labels: {advertise: ckne}
+spec:
+  advertisements:
+  - advertisementType: Service
+    service: {addresses: [LoadBalancerIP]}
+    selector: {matchLabels: {advertise: ckne}}
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPPeerConfig
+metadata: {name: ckne-peer}
+spec:
+  families:
+  - afi: ipv4
+    safi: unicast
+    advertisements: {matchLabels: {advertise: ckne}}
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata: {name: ckne-bgp}
+spec:
+  nodeSelector:
+    matchExpressions: [{key: node-role.kubernetes.io/control-plane, operator: DoesNotExist}]
+  bgpInstances:
+  - name: instance
+    localASN: 65001
+    peers:
+    - name: router
+      peerASN: 65002
+      peerAddress: PEER_IP
+      peerConfigRef: {name: ckne-peer}

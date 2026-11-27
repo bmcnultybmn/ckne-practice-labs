@@ -1,0 +1,26 @@
+{
+  "title": "Advertise a LoadBalancer IP using BGP",
+  "environment": "bgp",
+  "checks": [
+    {
+      "label": "LoadBalancer IP allocated",
+      "command": "ip=$(json svc web '{.status.loadBalancer.ingress[0].ip}'); [[ $ip == 172.31.99.* ]]",
+      "feedback": "Configure CiliumLoadBalancerIPPool."
+    },
+    {
+      "label": "BGP cluster and peer configuration exists",
+      "command": "kubectl get ciliumbgpclusterconfig ckne-bgp >/dev/null && kubectl get ciliumbgppeerconfig ckne-peer >/dev/null",
+      "feedback": "Use BGP v2 CRDs."
+    },
+    {
+      "label": "BGP session established",
+      "command": "require cilium && cilium bgp peers | grep -qi established",
+      "feedback": "Check peer address, ASN, TCP 179 and router config."
+    },
+    {
+      "label": "Service advertised",
+      "command": "require cilium && cilium bgp routes advertised ipv4 unicast | grep -Fq \"$(json svc web '{.status.loadBalancer.ingress[0].ip}')\"",
+      "feedback": "Check BGP advertisement selector and service label."
+    }
+  ]
+}

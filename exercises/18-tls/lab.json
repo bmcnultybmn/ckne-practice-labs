@@ -1,0 +1,21 @@
+{
+  "title": "Configure Gateway TLS termination",
+  "environment": "cilium",
+  "checks": [
+    {
+      "label": "TLS Secret has correct type",
+      "command": "eq \"$(json secret web-tls '{.type}')\" kubernetes.io/tls",
+      "feedback": "Create a TLS Secret, not Opaque."
+    },
+    {
+      "label": "HTTPS listener references Secret",
+      "command": "eq \"$(json gateway secure '{.spec.listeners[0].protocol}:{.spec.listeners[0].tls.certificateRefs[0].name}')\" HTTPS:web-tls",
+      "feedback": "Configure TLS termination on port 443."
+    },
+    {
+      "label": "HTTPS reaches backend",
+      "command": "ip=$(json svc cilium-gateway-secure '{.spec.clusterIP}'); k exec allowed -- curl -kfsS --max-time 8 --resolve \"web.ckne.test:443:$ip\" https://web.ckne.test >/dev/null",
+      "feedback": "Check listener and route status."
+    }
+  ]
+}
