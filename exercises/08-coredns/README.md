@@ -1,61 +1,94 @@
-# Lab 08: Create a custom CoreDNS hostname
+# Lab 08 — Create a custom CoreDNS hostname
 
-Environment: `standard` | Tutorial, not timed.
+**Environment:** `standard` | **Mode:** guided tutorial, no timer.
 
-Add a CoreDNS hosts entry mapping `ckne-web.test` to the web Service IP. Preserve existing Kubernetes DNS, then resolve and reach that hostname from the client.
+## 1. Prepare the environment
 
-## Completion checklist
-- Custom hostname configured
-- Custom hostname works
-- Ordinary DNS still works
+Open [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 08` from the repository root.
-Cluster-wide change: only on disposable playground. Cleanup restores original Corefile; do not run concurrent DNS labs.
+**Starting state:** Setup creates web, its Service and allowed client, and saves the original CoreDNS ConfigMap in original-coredns.json.
 
-## Setup and practice workflow
-
-**Playground:** [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Profile: `standard`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Use a disposable cluster only: the exercise changes the shared CoreDNS ConfigMap. Setup saves the original configuration; do not overwrite that backup.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env standard --yes
+```
+
+
+```bash
 ./lab.sh setup 08 --yes
-./lab.sh question 08
-./lab.sh check 08
+kubectl config current-context
 ./lab.sh shell 08
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-08`. Use normal `kubectl -n ckne-08` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Add a DNS alias while keeping existing Kubernetes DNS working.
+
+1. Find the current ClusterIP of Service web in ckne-08.
+2. Add a CoreDNS hosts entry for ckne-web.test pointing to that IP, retaining the existing Kubernetes DNS configuration and fallthrough.
+3. Ensure the DNS change is loaded.
+4. Verify allowed can reach http://ckne-web.test and still reach http://web.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl -n kube-system get cm coredns -o yaml
 kubectl -n kube-system get pods -l k8s-app=kube-dns
 k get svc web -o wide
 k exec allowed -- cat /etc/resolv.conf
-k exec allowed -- curl -I --max-time 5 http://web
 ```
 
-Inspect the existing Corefile and the Service IP; preserve the existing DNS plugins. Compare normal Service DNS with the custom hostname after making your change. Cleanup restores the original configuration.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Corefile contains the custom hostname
+- Custom hostname works
+- Ordinary Service DNS still works
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 08 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 08
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 08
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 08 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 08 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Cluster-wide change: only use disposable training infrastructure; cleanup restores the original Corefile. Do not overwrite the backup or run concurrent DNS labs.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

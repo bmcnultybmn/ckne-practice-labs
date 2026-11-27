@@ -1,38 +1,42 @@
-# Lab 07: Verify kube-proxy replacement
+# Lab 07 — Verify kube-proxy replacement
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Confirm kube-proxy replacement is enabled; create a ClusterIP Service named web and demonstrate reachability. Save the Cilium status output to status.txt.
+## 1. Prepare the environment
 
-## Completion checklist
-- No kube-proxy DaemonSet
-- Replacement enabled
-- Service reachable
-- Status saved
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 07` from the repository root.
-Verification exercise, not a live migration from kube-proxy.
+**Starting state:** The cilium profile already has Cilium kube-proxy replacement enabled, with no kube-proxy DaemonSet. Setup creates web and allowed, but no Service.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-The Cilium profile already enables kube-proxy replacement; this lab checks that configuration rather than performing a migration.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 07 --yes
-./lab.sh question 07
-./lab.sh check 07
+kubectl config current-context
 ./lab.sh shell 07
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-07`. Use normal `kubectl -n ckne-07` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Verify the replacement configuration and prove it handles Service traffic.
+
+1. Confirm there is no kube-proxy DaemonSet and Cilium replacement is enabled.
+2. Expose the existing web deployment using a ClusterIP Service named web on TCP port 80.
+3. Verify allowed can access http://web.
+4. Save the Cilium agent status output in `status.txt` in the exercise directory, including the KubeProxyReplacement line.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl -n kube-system get ds
@@ -41,21 +45,51 @@ kubectl -n kube-system exec ds/cilium -- cilium-dbg status
 k get deploy,pods,svc -o wide
 ```
 
-Inspect agent status for replacement state and confirm Service connectivity. Save the actual status output to status.txt in the lab directory. The exact command output varies by Cilium version.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- No kube-proxy DaemonSet
+- Replacement enabled
+- Service reachable
+- Status evidence saved
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 07 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 07
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 07
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 07 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 07 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+This is a verification exercise, not a migration from kube-proxy. Do not remove kube-proxy from the standard cluster.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

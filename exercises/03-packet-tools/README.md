@@ -1,83 +1,98 @@
-# Lab 03: Investigate traffic using Linux network tools
+# Lab 03 — Investigate traffic using Linux network tools
 
-Environment: `standard` | Tutorial, not timed.
+**Environment:** `standard` | **Mode:** guided tutorial, no timer.
 
-Capture HTTP traffic from the debug pod to web. Save a readable packet trace in `capture.txt`, and the debug pod route table in `routes.txt`.
+## 1. Prepare the environment
 
-## Completion checklist
-- Route table saved
-- TCP traffic captured
-- Port 80 visible in trace
+Open [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 03` from the repository root.
-Text checks confirm expected output patterns, not provenance; inspect capture manually. iptables inspection is a follow-up, not a scored task.
+**Starting state:** Setup creates the web deployment, its Service, allowed client and a netshoot pod called debug in ckne-03.
 
-## Setup and practice workflow
-
-**Playground:** [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Profile: `standard`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Requires the netshoot debug pod created by setup; verify packet capture permission. No host-level firewall modifications are needed.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env standard --yes
+```
+
+
+```bash
 ./lab.sh setup 03 --yes
-./lab.sh question 03
-./lab.sh check 03
+kubectl config current-context
 ./lab.sh shell 03
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-03`. Use normal `kubectl -n ckne-03` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Capture real HTTP traffic from debug to web and save readable evidence.
+
+1. Inspect the debug pod's interfaces and routes.
+2. Save its routing table as `routes.txt` in the exercise directory.
+3. Start a text packet capture inside debug using TCP port 80 and generate an HTTP request from that pod to `http://web` in a second terminal.
+4. Stop the capture and save its text as `capture.txt` in the exercise directory. Use numeric addresses/ports so port 80 appears in the output.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
-k get pods,svc -o wide
 k exec debug -- ip addr
 k exec debug -- ip route
 k exec debug -- tcpdump -D
 k exec debug -- curl -I --max-time 5 http://web
 ```
 
-Use two terminals: in the lab shell start a bounded tcpdump capture with a TCP/HTTP filter and redirect its output to capture.txt; generate HTTP traffic in the second terminal using kubectl -n ckne-03 exec debug -- curl http://web. Save the route table to routes.txt. Use timeout or a packet count to avoid hanging. The checker tests the saved evidence, not capture provenance.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Saved route table contains a default or Ethernet route
+- Saved capture contains TCP flags
+- Saved capture includes port 80
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
-
-```bash
-./lab.sh check 03 --verbose
-./lab.sh hint 03
-# Only if stuck, reveal the reference answer:
-./lab.sh solution 03
-# After completion, on the same disposable context:
-./lab.sh cleanup 03 --yes
-# Alternatively, to restart the current lab:
-# ./lab.sh reset 03 --yes
-```
-
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
-
-### Check directly inside the debug pod
-
-From the control-plane terminal, inside this exercise directory:
+From the exercise directory (including the lab shell):
 
 ```bash
-./check-pod.sh
+./check.sh --verbose
 ```
 
 Or from the repository root:
 
 ```bash
-./exercises/03-packet-tools/check-pod.sh
+./lab.sh check 03 --verbose
 ```
 
-The script runs its checks inside pod `debug` in namespace `ckne-03`. It looks for the existing capture at `/tmp/trace.txt`, `/tmp/trace`, `/tmp/capture.txt` or `capture.txt`. If you saved it somewhere else, supply the path:
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+### Alternative: check your work inside the debug pod
+
+From the exercise directory run `./check-pod.sh`. It checks the live route table and saved text capture inside debug (tries /tmp/trace.txt, /tmp/trace, /tmp/capture.txt and capture.txt). If needed pass the exact path: `./check-pod.sh /tmp/mycapture.txt`. This is separate from the original saved-file checklist; it does not establish that routes.txt was saved. To copy a pod capture out, run `kubectl -n ckne-03 exec debug -- cat /tmp/trace.txt > capture.txt` from this exercise directory.
+
+
+## 5. If stuck
+
+From the repository root:
 
 ```bash
-./check-pod.sh /tmp/mycapture.txt
+./lab.sh hint 03
+./lab.sh solution 03
 ```
 
-It checks the live route table, TCP flags and port 80 in your existing text capture, and reports remaining objectives. It does not generate traffic or alter your files. For the original saved-file checklist, copy the evidence into this exercise directory and run `./check.sh` (equivalent to `../../lab.sh check 03`). A live route check does not establish that routes.txt was saved. Neither checker establishes capture provenance. The pod checker is not yet live-tested in KodeKloud.
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
+./lab.sh cleanup 03 --yes
+# To restart instead:
+# ./lab.sh reset 03 --yes
+```
+
+## Limitations and manual verification
+
+Capture with a bounded packet count or stop with Ctrl+C. The checker tests text patterns rather than capture provenance. iptables inspection is optional follow-up.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

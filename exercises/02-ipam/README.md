@@ -1,61 +1,94 @@
-# Lab 02: Inspect IPAM and validate Pod CIDRs
+# Lab 02 — Inspect IPAM and validate Pod CIDRs
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Create a file `answer.env` containing `IPAM_MODE=...`, `POD_CIDR=...` (the first worker node’s IPv4 CIDR) and `POD_IP=...` (the web pod IP). Verify that the allocated address belongs to the CIDR of its scheduled node.
+## 1. Prepare the environment
 
-## Completion checklist
-- IPAM mode recorded
-- First worker CIDR recorded
-- Pod IP recorded and inside its own node CIDR
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 02` from the repository root.
-Investigation drill; modifying CIDR allocation itself is not covered in this lab.
+**Starting state:** The Cilium cluster is already running. Setup creates namespace ckne-02 and the web deployment; no changes to cluster networking are needed.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Use the preinstalled Cilium profile; this is an investigation lab, not a CIDR migration.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 02 --yes
-./lab.sh question 02
-./lab.sh check 02
+kubectl config current-context
 ./lab.sh shell 02
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-02`. Use normal `kubectl -n ckne-02` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Record the real IPAM and addressing information for the existing workload.
+
+1. Identify Cilium's configured IPAM mode.
+2. Identify the IPv4 pod CIDR of the first worker returned by `kubectl get nodes -l '!node-role.kubernetes.io/control-plane'` (the control plane is excluded).
+3. Identify the web pod's IPv4 address and its scheduled node. Confirm that the pod IP belongs to that node's CIDR, which may differ from the first worker's.
+4. Create `answer.env` in this exercise directory with three lines: `IPAM_MODE=...`, `POD_CIDR=...`, `POD_IP=...`. Replace the placeholders with actual values.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl get nodes -o wide
 kubectl get nodes -o custom-columns=NAME:.metadata.name,CIDR:.spec.podCIDR
 kubectl -n kube-system get cm cilium-config -o yaml
 k get pods -o wide
-ls -l
 ```
 
-Use the pod's actual scheduled node when checking address membership. Save answer.env in the lab shell directory. Example file format (replace every placeholder): `IPAM_MODE=<mode>`, `POD_CIDR=<cidr>`, `POD_IP=<address>`, one assignment per line. Do not use sample addresses as answers.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- IPAM mode matches the configuration
+- First worker CIDR matches the node
+- Web IP matches the pod and is inside its own node CIDR
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 02 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 02
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 02
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 02 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 02 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Do not alter IPAM or CIDRs. This is an investigation exercise, not an IPAM migration.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

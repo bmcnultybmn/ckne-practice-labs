@@ -1,36 +1,42 @@
-# Lab 10: Repair readiness and endpoint availability
+# Lab 10 — Repair readiness and endpoint availability
 
-Environment: `standard` | Tutorial, not timed.
+**Environment:** `standard` | **Mode:** guided tutorial, no timer.
 
-Web pods are running but unready. Fix the HTTP readiness probe so it checks / on port 80. Confirm the Service receives ready endpoints.
+## 1. Prepare the environment
 
-## Completion checklist
-- Readiness probe retained
-- Deployment available
-- HTTP works
+Open [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 10` from the repository root.
+**Starting state:** Setup creates web, its Service and allowed, then deliberately breaks the web HTTP readiness probe. Running but unready pods or a rollout in progress are expected.
 
-## Setup and practice workflow
-
-**Playground:** [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Profile: `standard`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-The unready pods are intentional. Do not wait indefinitely for deployment availability before starting.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env standard --yes
+```
+
+
+```bash
 ./lab.sh setup 10 --yes
-./lab.sh question 10
-./lab.sh check 10
+kubectl config current-context
 ./lab.sh shell 10
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-10`. Use normal `kubectl -n ckne-10` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Restore web readiness and Service endpoint availability without deleting the probe.
+
+1. Inspect the readiness probe and pod events.
+2. Fix the HTTP readiness probe on the existing web Deployment's nginx container to check path / on port 80.
+3. Wait for the Deployment to become Available.
+4. Confirm ready endpoints and a successful request from allowed to http://web.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 k get pods -o wide
@@ -40,21 +46,50 @@ k get endpointslice -l kubernetes.io/service-name=web -o yaml
 k get events --sort-by=.lastTimestamp | tail -15
 ```
 
-Compare Running with Ready. Inspect the readiness probe, pod events and endpoint conditions; after your fix, wait for rollout and test HTTP from the client. Do not remove readiness checks to make the exercise pass.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- HTTP readiness probe path is /
+- Deployment Available
+- HTTP request succeeds
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 10 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 10
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 10
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 10 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 10 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+The original checker validates the probe path, availability and HTTP, but does not independently validate probe port or EndpointSlice readiness. Inspect those manually.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

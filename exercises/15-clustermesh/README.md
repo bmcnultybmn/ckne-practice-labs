@@ -1,62 +1,94 @@
-# Lab 15: Connect two clusters and discover a remote service
+# Lab 15 — Connect two clusters and discover a remote service
 
-Environment: `multicluster` | Tutorial, not timed.
+**Environment:** `multicluster` | **Mode:** guided tutorial, no timer.
 
-Enable ClusterMesh between ckne-mesh1 and ckne-mesh2. Make web globally shared so a client in cluster 1 reaches the backend in cluster 2 (cluster 1 has no local web pods).
+## 1. Prepare the environment
 
-## Completion checklist
-- Global service in both clusters
-- No local web pods in cluster one
-- Remote service serves HTTP
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 15` from the repository root.
-This uses Cilium global Services; the Kubernetes MCS API is a related but separate topic. Two clusters require substantial memory. The mesh remains enabled after cleanup for reuse.
+**Starting state:** Setup creates ckne-15 in kind-ckne-mesh1 and kind-ckne-mesh2. Cluster one has an allowed client and web Service but no local web pods; cluster two has web deployment and Service.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `multicluster`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Allow enough memory for two Kind clusters. Both contexts must exist; bootstrap builds separate CIDRs and cluster IDs, but connecting the mesh is your task.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env multicluster --yes
+```
+
+
+```bash
 ./lab.sh setup 15 --yes
-./lab.sh question 15
-./lab.sh check 15
+kubectl config current-context
 ./lab.sh shell 15
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-15`. Use normal `kubectl -n ckne-15` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Connect the clusters and make the remote workload accessible through the local Service.
+
+1. Enable ClusterMesh on both contexts and wait for both control planes to become ready.
+2. Connect kind-ckne-mesh1 to kind-ckne-mesh2.
+3. Make the existing web Service globally shared in both clusters using Cilium global Service configuration.
+4. From allowed in cluster one, request http://web. Do not create any local web pods in cluster one.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl config get-contexts
-kubectl --context kind-ckne-mesh1 get nodes -o wide
-kubectl --context kind-ckne-mesh2 get nodes -o wide
-cilium clustermesh status --context kind-ckne-mesh1
 kubectl --context kind-ckne-mesh1 -n ckne-15 get pods,svc
 kubectl --context kind-ckne-mesh2 -n ckne-15 get pods,svc
+cilium clustermesh status --context kind-ckne-mesh1
 ```
 
-Compare service annotations and local/remote endpoints. Keep context explicit for each command; inspect mesh health and verify an HTTP request from the cluster-one client reaches cluster two. See the [ClusterMesh guide](https://docs.cilium.io/en/stable/network/clustermesh/setup/).
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Global Service annotation in both clusters
+- No local web pods in cluster one
+- Remote Service serves HTTP
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 15 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 15
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 15
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 15 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 15 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Use explicit contexts. Two clusters need substantial memory; verify ClusterMesh health manually. See https://docs.cilium.io/en/stable/network/clustermesh/setup/. This uses Cilium global Services, not the MCS API. Mesh remains enabled after cleanup.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

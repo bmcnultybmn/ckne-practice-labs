@@ -1,37 +1,42 @@
-# Lab 18: Configure Gateway TLS termination
+# Lab 18 — Configure Gateway TLS termination
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Create a self-signed TLS certificate for web.ckne.test, store it in Secret web-tls and configure an HTTPS Gateway secure with HTTPRoute to web. Prove a TLS request reaches the backend.
+## 1. Prepare the environment
 
-## Completion checklist
-- TLS Secret has correct type
-- HTTPS listener references Secret
-- HTTPS reaches backend
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 18` from the repository root.
-The functional check uses -k because the certificate is self-signed; manually test certificate trust with --cacert. Never use -k in a production verification check.
+**Starting state:** Setup creates web, its Service and allowed; Gateway API and OpenSSL are required. No TLS Secret or HTTPS Gateway exists yet.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Requires OpenSSL, Gateway API and the Cilium controller. Keep private keys inside the exercise directory and never commit them.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 18 --yes
-./lab.sh question 18
-./lab.sh check 18
+kubectl config current-context
 ./lab.sh shell 18
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-18`. Use normal `kubectl -n ckne-18` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Terminate HTTPS for web.ckne.test and route the request to the existing HTTP backend.
+
+1. Generate a self-signed certificate and private key for DNS name web.ckne.test (include the subject alternative name).
+2. Create TLS Secret web-tls in ckne-18.
+3. Create Gateway secure using GatewayClass cilium, HTTPS listener on TCP 443, hostname web.ckne.test and TLS termination using web-tls.
+4. Create HTTPRoute web-route attached to secure, matching web.ckne.test and forwarding to web:80. Test HTTPS through the generated Gateway Service cilium-gateway-secure.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 openssl version
@@ -39,25 +44,52 @@ kubectl get gatewayclass
 k get gateway,httproute,svc
 k get secrets
 kubectl explain gateway.spec.listeners.tls
-# After creating the certificate:
-# openssl x509 -in tls.crt -noout -subject -dates -ext subjectAltName
 ```
 
-Verify the certificate subject alternative name and HTTPS listener reference. Test TLS trust using curl --cacert and the intended hostname; the existing functional checker skips trust verification because the certificate is self-signed. Do not print or share the private key.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- TLS Secret type correct
+- HTTPS listener references web-tls
+- HTTPS request reaches backend
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 18 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 18
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 18
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 18 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 18 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Never commit the private key. Checker uses curl -k for the self-signed certificate and does not validate trust. Manually inspect SAN and use --cacert with the intended hostname for trust verification. Inspect route/listener fields separately.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

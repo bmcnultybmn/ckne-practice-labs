@@ -1,63 +1,94 @@
-# Lab 20: Inspect Cilium Prometheus metrics
+# Lab 20 — Inspect Cilium Prometheus metrics
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Read the Cilium agent Prometheus endpoint. Save raw metrics in metrics.txt and identify a drop counter (or another network counter present in this version) in answer.env. Generate traffic and compare counter values before and after.
+## 1. Prepare the environment
 
-## Completion checklist
-- Metrics output contains Prometheus metadata
-- Metric name recorded
-- Recorded metric exists in scrape
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 20` from the repository root.
-This is a raw metrics investigation, not a full Prometheus deployment or PromQL alerting exercise. Counter deltas and interpretation are manual follow-ups.
+**Starting state:** The Cilium profile enables agent metrics. Setup creates web, Service and allowed. No Prometheus server is required for the scored part.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-The baseline enables Cilium Prometheus metrics. The exercise collects raw agent metrics; a separate Prometheus server is not required for its scored checks.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 20 --yes
-./lab.sh question 20
-./lab.sh check 20
+kubectl config current-context
 ./lab.sh shell 20
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-20`. Use normal `kubectl -n ckne-20` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Collect real agent metrics and identify a network counter.
+
+1. Find a Cilium agent and its Prometheus metrics endpoint (normally TCP 9962). Use port forwarding if needed.
+2. Save the full raw Prometheus scrape as `metrics.txt` in the exercise directory, including HELP lines.
+3. Choose an existing Cilium drop counter or another network counter available in this version. Write `METRIC=...` in `answer.env` using the metric name alone, without labels.
+4. Generate traffic and compare two scrapes as a manual follow-up. Stop any port-forward process after practice.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl -n kube-system get pods -l k8s-app=cilium
-kubectl -n kube-system get svc
 kubectl -n kube-system get cm cilium-config -o yaml | grep -i prometheus
-# In a separate terminal, inspect agent port forwarding:
-# kubectl -n kube-system port-forward ds/cilium 9962:9962
-# From the lab shell, once forwarding is running:
-# curl -fsS http://127.0.0.1:9962/metrics | head
+# In a second terminal, if necessary:
+# kubectl -n kube-system port-forward ds/cilium 19962:9962
 ```
 
-Confirm the actual metrics port from your installed configuration. Save the full scrape in metrics.txt; record an existing network metric in answer.env using the key required by the lab checker (see lab.json). Generate traffic and compare two scrapes. Stop the port-forward process when finished.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Raw metrics include Cilium HELP metadata
+- Valid metric name recorded
+- Recorded metric exists in saved scrape
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 20 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 20
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 20
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 20 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 20 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Check actual metrics port. The checker does not verify counter type/deltas or deploy Prometheus/PromQL alerts. Review the metric meaning manually.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

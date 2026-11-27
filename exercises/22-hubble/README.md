@@ -1,66 +1,96 @@
-# Lab 22: Audit permitted and denied network flows
+# Lab 22 — Audit permitted and denied network flows
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Install the supplied ingress policy, generate allowed and denied requests, and use Hubble to save forwarded and dropped flow evidence to flows.txt.
+## 1. Prepare the environment
 
-## Completion checklist
-- Allowed request works
-- Denied request blocked
-- Forwarded flow captured
-- Dropped flow captured
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 22` from the repository root.
-Hubble text evidence checks are pattern-based; they do not establish provenance. Review actual source/destination identities and verdicts.
+**Starting state:** Setup creates web, allowed and denied clients, and applies the supplied ingress policy. Hubble Relay is enabled in the Cilium profile.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md).
-
-The Cilium profile enables Hubble Relay. Check the Hubble CLI is installed; if not, use the version-compatible CLI installation instructions in the [Hubble documentation](https://docs.cilium.io/en/stable/observability/hubble/setup/). The setup script already applies the exercise's supplied policy, so inspect it before generating traffic.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 22 --yes
-./lab.sh question 22
-./lab.sh check 22
+kubectl config current-context
 ./lab.sh shell 22
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-22`. Use normal `kubectl -n ckne-22` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Generate and inspect actual allowed and blocked traffic, then save flow evidence.
+
+1. Generate an HTTP request from allowed to web; it should succeed.
+2. Generate an HTTP request from denied to web; it should time out.
+3. Use Hubble to inspect recent flows for namespace ckne-22, checking source, destination and verdict.
+4. Save actual FORWARDED and DROPPED (or Policy denied) flow records into `flows.txt` in the exercise directory. Include the namespace in the records.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 k get pods --show-labels -o wide
 k get networkpolicy,ciliumnetworkpolicy
-kubectl -n kube-system get svc,pods | grep hubble
-hubble version
-# Start a Relay port forward in another terminal if needed:
-# cilium hubble port-forward
-# Once the relay is accessible:
-# hubble status
-# hubble observe --namespace ckne-22 --last 20
+kubectl -n kube-system get pods,svc | grep hubble
+# If the host Hubble CLI is available, use a Relay port forward.
+# Otherwise inspect relevant Cilium agents with their bundled Hubble CLI.
 ```
 
-Generate traffic from both clients and filter observed flows by namespace, source/destination and verdict. Save actual forwarded and dropped events to flows.txt in the exercise folder. Use bounded observations rather than leaving a follow command running indefinitely. Inspect identity and destination as well as verdict; the text checks alone do not prove the traffic originated from the intended pods.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Allowed request works
+- Denied request blocked
+- Forwarded namespace flow captured
+- Dropped namespace flow captured
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means satisfied, TODO means work remains, and BLOCKED indicates a missing prerequisite or timeout.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 22 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 22
-# Only if stuck:
 ./lab.sh solution 22
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 22 --yes
-# Alternatively, restart the current lab:
+# To restart instead:
 # ./lab.sh reset 22 --yes
 ```
 
-Stop any port-forward process you started. These commands are examples for the development release, not live-tested KodeKloud results.
+## Limitations and manual verification
+
+Hubble CLI may need separate installation if using Relay from the host. The checker uses text patterns and cannot prove provenance or identity of every recorded flow. Inspect actual flows manually.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

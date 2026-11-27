@@ -1,63 +1,97 @@
-# Lab 05: Add a secondary network interface
+# Lab 05 — Add a secondary network interface
 
-Environment: `multus` | Tutorial, not timed.
+**Environment:** `multus` | **Mode:** guided tutorial, no timer.
 
-Create a NetworkAttachmentDefinition called extra-net using a bridge named cknebr0 and host-local IPAM in 192.168.77.0/24. Create pod dual with that attachment, then verify net1.
+## 1. Prepare the environment
 
-## Completion checklist
-- Attachment exists
-- Pod has second interface
-- Secondary address allocated
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 05` from the repository root.
-Multus thick installation and secondary plugin binaries need live validation; if bridge/host-local are absent install the standard CNI plugins on the lab nodes.
+**Starting state:** The Multus profile supplies Cilium and the Multus thick plugin. Setup creates ckne-05 only; you create the attachment and pod.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `multus`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-The dedicated Multus profile installs the thick plugin. Bridge and host-local binaries must be installed on the lab nodes; inspect availability before attempting the exercise.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env multus --yes
+```
+
+
+```bash
 ./lab.sh setup 05 --yes
-./lab.sh question 05
-./lab.sh check 05
+kubectl config current-context
 ./lab.sh shell 05
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-05`. Use normal `kubectl -n ckne-05` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Give one pod a second network interface using a separate subnet.
+
+1. Create a NetworkAttachmentDefinition named extra-net in ckne-05.
+2. Use the bridge CNI plugin with bridge name cknebr0 and host-local IPAM subnet 192.168.77.0/24.
+3. Create a pod named dual with the extra-net attachment. Use an image with iproute2, such as nicolaka/netshoot:v0.13, and keep it running.
+4. Inspect net1 inside dual and confirm its IPv4 address is in the specified subnet.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
 kubectl -n kube-system get pods | grep -i multus
 k get network-attachment-definitions
 k get pods -o wide
-# After creating dual:
+# After creating the pod:
 k describe pod dual
 k exec dual -- ip addr
 ```
 
-A secondary interface is not a second Kubernetes Service. Check pod events if attachment fails; verify the assigned address and interface inside the new pod. See [Multus usage](https://github.com/k8snetworkplumbingwg/multus-cni/blob/master/docs/how-to-use.md).
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- NetworkAttachmentDefinition extra-net exists
+- Pod dual has net1
+- net1 has an address in the requested subnet
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 05 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 05
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 05
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 05 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 05 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Bridge and host-local plugin binaries must be present on the Kind nodes. Multus compatibility is untested. The checker does not independently inspect the bridge/IPAM config or prove secondary-network connectivity.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

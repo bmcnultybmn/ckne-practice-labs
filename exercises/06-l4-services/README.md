@@ -1,60 +1,93 @@
-# Lab 06: Create ClusterIP and NodePort Services
+# Lab 06 — Create ClusterIP and NodePort Services
 
-Environment: `standard` | Tutorial, not timed.
+**Environment:** `standard` | **Mode:** guided tutorial, no timer.
 
-Expose web internally as web on TCP port 8080 targeting port 80. Create a second Service web-node on port 80, NodePort 30081. Both must select the deployment.
+## 1. Prepare the environment
 
-## Completion checklist
-- ClusterIP type and port
-- HTTP through ClusterIP
-- NodePort configured
+Open [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 06` from the repository root.
+**Starting state:** Setup creates deployment web (nginx on TCP 80) and the allowed client in ckne-06. No Services exist yet.
 
-## Setup and practice workflow
-
-**Playground:** [Kubernetes multi-node](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). Profile: `standard`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Standard Kubernetes is sufficient; check node port availability if creation fails.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env standard --yes
+```
+
+
+```bash
 ./lab.sh setup 06 --yes
-./lab.sh question 06
-./lab.sh check 06
+kubectl config current-context
 ./lab.sh shell 06
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-06`. Use normal `kubectl -n ckne-06` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Expose the same workload internally and via a NodePort.
+
+1. Create a ClusterIP Service named web, TCP port 8080, targetPort 80, selecting the existing web deployment.
+2. Create a NodePort Service named web-node, TCP port 80, targetPort 80, nodePort 30081, selecting the same deployment.
+3. Verify the internal Service responds from allowed at http://web:8080. Inspect both Services and their endpoints. If a node address is reachable, test NodePort 30081 too.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 k get deploy,pods -o wide --show-labels
-k get svc,endpointslice -o wide
+k get svc,endpointslice
 kubectl get nodes -o wide
 kubectl explain service.spec.ports
-kubectl explain service.spec.type
 ```
 
-Inspect selectors and distinguish port, targetPort and nodePort. After creating your Services, test the ClusterIP from an in-cluster client and, where supported by the playground network, test the NodePort from a reachable node address.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- ClusterIP type, port and targetPort match
+- HTTP through ClusterIP succeeds
+- NodePort type and number match
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 06 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 06
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 06
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 06 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 06 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+The checker does not independently check web-node's selector, targetPort or external reachability. Inspect those manually.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

@@ -1,37 +1,42 @@
-# Lab 17: Enable Cilium WireGuard encryption
+# Lab 17 — Enable Cilium WireGuard encryption
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Enable WireGuard transparent pod traffic encryption and verify Cilium agents report encryption active. Preserve service connectivity. Investigate node encryption support and limitations separately.
+## 1. Prepare the environment
 
-## Completion checklist
-- Encryption configured
-- Agent reports WireGuard
-- Service remains available
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 17` from the repository root.
-Cluster-wide change. Checker validates configuration, agent state and service reachability; it does not prove all packets are encrypted or node-level encryption. Use cross-node tcpdump/WireGuard counters as follow-up. Run on a disposable dedicated cluster.
+**Starting state:** Setup saves original Cilium Helm values and creates web, Service and allowed in the dedicated kind-ckne-cilium context.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Dedicated disposable cluster only: WireGuard configuration changes the entire Cilium deployment. The host kernel must support WireGuard.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 17 --yes
-./lab.sh question 17
-./lab.sh check 17
+kubectl config current-context
 ./lab.sh shell 17
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-17`. Use normal `kubectl -n ckne-17` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Enable transparent pod traffic encryption while preserving connectivity.
+
+1. Enable WireGuard encryption in the existing Cilium Helm release, retaining other required settings.
+2. Wait for Cilium agents to finish rolling out and inspect their reported encryption status.
+3. Verify allowed can still access http://web.
+4. As a manual follow-up, inspect cross-node WireGuard counters or packet captures and investigate node encryption support separately.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 helm list -n kube-system
@@ -41,21 +46,50 @@ kubectl -n kube-system exec ds/cilium -- cilium-dbg status
 k get pods -o wide
 ```
 
-Compare configuration and agent state, and inspect cross-node paths. Wait for any Cilium rollout to finish before checking connectivity. For follow-up, inspect WireGuard peer counters or capture traffic on the appropriate node interface; the built-in checker does not prove encryption of every packet.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- WireGuard configured in Cilium
+- Agent reports WireGuard encryption
+- Service still available
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 17 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 17
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 17
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 17 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 17 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Cluster-wide change on a disposable cluster only; requires kernel WireGuard support. Cleanup uses saved Helm values. The checker does not prove all packets are encrypted or node-level encryption.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

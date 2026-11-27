@@ -1,38 +1,42 @@
-# Lab 19: Enforce mTLS and service account authorization
+# Lab 19 — Enforce mTLS and service account authorization
 
-Environment: `istio` | Tutorial, not timed.
+**Environment:** `istio` | **Mode:** guided tutorial, no timer.
 
-In a sidecar-mode Istio mesh, enforce STRICT mTLS and allow only ServiceAccount allowed to call web. Verify an allowed request succeeds and a denied request returns HTTP 403.
+## 1. Prepare the environment
 
-## Completion checklist
-- STRICT mTLS configured
-- Authorization policy exists
-- Allowed identity succeeds
-- Denied identity receives 403
+Open [Istio playground](https://kodekloud.com/playgrounds/playground-k8s-with-istio). Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 19` from the repository root.
-Use sidecar-mode Istio playground with automatic injection; ambient mode requires a different setup. Some playgrounds use a different trust domain.
+**Starting state:** Setup enables sidecar injection in ckne-19, creates web and its Service, and creates allowed and denied clients with their own matching ServiceAccounts.
 
-## Setup and practice workflow
-
-**Playground:** [Istio playground](https://kodekloud.com/playgrounds/playground-k8s-with-istio). Profile: `istio`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Use an existing sidecar-mode Istio playground. Verify injection and actual trust domain before attempting the authorization task.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env istio --yes
+```
+
+
+```bash
 ./lab.sh setup 19 --yes
-./lab.sh question 19
-./lab.sh check 19
+kubectl config current-context
 ./lab.sh shell 19
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-19`. Use normal `kubectl -n ckne-19` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Require authenticated mesh traffic and allow only the approved service account.
+
+1. Create namespace-wide PeerAuthentication named strict with mTLS mode STRICT.
+2. Create AuthorizationPolicy named web-access selecting app=web and allowing only the allowed ServiceAccount principal in ckne-19. Use the actual mesh trust domain (normally cluster.local).
+3. Verify the allowed client gets a successful HTTP response from web.
+4. Verify the denied client receives HTTP 403 rather than a DNS or connectivity failure.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl get ns istio-system
@@ -40,25 +44,53 @@ kubectl -n istio-system get pods
 k get pods -o wide
 k get serviceaccounts
 k get peerauthentication,authorizationpolicy
-# If installed:
-# istioctl proxy-status
 ```
 
-Inspect whether the workload has an istio-proxy container and which ServiceAccount each client uses. Verify both permitted and denied requests; a 403 is different from a connection failure. See [Istio security tasks](https://istio.io/latest/docs/tasks/security/).
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- STRICT mTLS configured
+- AuthorizationPolicy web-access exists
+- Allowed identity succeeds
+- Denied identity receives 403
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 19 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 19
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 19
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 19 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 19 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Requires sidecar-mode Istio, not ambient mode. Check injection and trust domain manually. Checker does not independently prove the exact AuthorizationPolicy selector/principal.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

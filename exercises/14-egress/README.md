@@ -1,63 +1,96 @@
-# Lab 14: Configure a Cilium egress gateway
+# Lab 14 — Configure a Cilium egress gateway
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Select one worker as gateway by lab label. Route traffic from pod allowed to an external target on the Kind Docker network via that gateway, using CiliumEgressGatewayPolicy. Verify the actual external source address.
+## 1. Prepare the environment
 
-## Completion checklist
-- Gateway node selected
-- Egress policy exists
-- External HTTP works
-- Target sees gateway node source IP
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 14` from the repository root.
-Requires Docker access and external target reachability on Kind network; feature may depend on kernel capabilities. The policy is scoped to this lab namespace.
+**Starting state:** Setup creates allowed in ckne-14 and an external Docker nginx container named ckne14-target. Its IP is saved in target.txt. The dedicated Cilium profile enables egress gateway support.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-Use the dedicated kind-ckne-cilium context with Docker access. Setup creates an external nginx container and writes its IP to target.txt. Egress gateway and BPF masquerading are enabled in the baseline.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 14 --yes
-./lab.sh question 14
-./lab.sh check 14
+kubectl config current-context
 ./lab.sh shell 14
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-14`. Use normal `kubectl -n ckne-14` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Route the client's external traffic through a selected worker and verify source NAT.
+
+1. Select one worker node and label it ckne-egress=true; ensure no other worker carries that label.
+2. Create a cluster-scoped CiliumEgressGatewayPolicy named ckne-egress, selecting role=allowed in ckne-14 and the external target IP from target.txt as a /32 destination.
+3. Select the gateway using the ckne-egress=true node label.
+4. Verify HTTP reaches the external target and inspect its nginx access log to confirm the source IP is the selected gateway node's internal IP.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl get nodes -o wide --show-labels
 k get pod allowed -o wide --show-labels
-kubectl get ciliumegressgatewaypolicies
 cat target.txt
-docker inspect ckne14-target
+kubectl get ciliumegressgatewaypolicies
 docker logs --tail 10 ckne14-target
 ```
 
-Inspect source pod and gateway-node selection. Compare external HTTP access and the source address logged by the external target. Successful HTTP alone does not prove traffic traversed the selected egress node.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- At least one gateway node selected
+- Policy ckne-egress exists
+- External HTTP works
+- Target logs gateway node source IP
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 14 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 14
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 14
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 14 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 14 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+Requires Docker, external target access and suitable kernel support. Checker selects the first labeled node, so manually verify exactly one worker is labeled and the policy scope is correct. This checker sends test HTTP traffic.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.

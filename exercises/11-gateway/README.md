@@ -1,36 +1,42 @@
-# Lab 11: Route HTTP using Gateway API
+# Lab 11 — Route HTTP using Gateway API
 
-Environment: `cilium` | Tutorial, not timed.
+**Environment:** `cilium` | **Mode:** guided tutorial, no timer.
 
-Create Gateway public using GatewayClass cilium and HTTPRoute web-route for path / to web:80. Verify acceptance and HTTP connectivity through the generated Gateway Service.
+## 1. Prepare the environment
 
-## Completion checklist
-- Gateway exists
-- HTTPRoute accepted
-- Gateway serves backend
+Open [Ubuntu 24.04 multi-node playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a full disposable Ubuntu VM. Follow the matching complete setup block in the [environment guide](../../environments/README.md). Only use disposable training infrastructure.
 
-Run `./lab.sh check 11` from the repository root.
+**Starting state:** The cilium profile installs Gateway API CRDs/controller. Setup creates web, its Service and allowed in ckne-11. You create the Gateway and route.
 
-## Setup and practice workflow
-
-**Playground:** [Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node) or a disposable Ubuntu VM. Profile: `cilium`. See the [full setup guide](../../SETUP.md) for first-time host installation.
-
-The Cilium profile installs Gateway API CRDs and enables its controller. Verify the GatewayClass exists before attempting the task.
-
-From the repository root (clone once using `git clone https://github.com/bmcnultybmn/ckne-practice-labs.git`):
+From the repository root, with host tools installed:
 
 ```bash
-./lab.sh preflight
 ./lab.sh env cilium --yes
+```
+
+
+```bash
 ./lab.sh setup 11 --yes
-./lab.sh question 11
-./lab.sh check 11
+kubectl config current-context
 ./lab.sh shell 11
 ```
 
-The initial checker may report TODO; that is expected. In the lab shell, `k` is kubectl scoped to the exercise namespace, and the working directory is the exercise folder.
+The lab shell starts in this exercise directory, with `k` scoped to namespace `ckne-11`. Use normal `kubectl -n ckne-11` outside that shell.
 
-### Example investigation commands (not the solution)
+## 2. Your task
+
+Route HTTP through a Gateway to the existing web Service.
+
+1. Create a Gateway named public using GatewayClass cilium, with an HTTP listener on TCP port 80.
+2. Create an HTTPRoute named web-route attached to public, matching path prefix / and forwarding to Service web on port 80.
+3. Verify the route is Accepted and the Gateway is Programmed; inspect any ResolvedRefs condition.
+4. Verify HTTP connectivity from allowed through the generated Service cilium-gateway-public.
+
+Use the existing resources unless the task explicitly asks you to create new ones. Do not run the reference solution until you have attempted the question.
+
+## 3. Useful investigation commands
+
+These are inspection examples, not an automated answer. Run them one at a time in the lab shell; commands referring to resources you have not created yet may return NotFound.
 
 ```bash
 kubectl get gatewayclass
@@ -40,21 +46,50 @@ kubectl explain gateway.spec.listeners
 kubectl explain httproute.spec.rules
 ```
 
-After creating the Gateway and HTTPRoute, inspect status conditions (Accepted, Programmed, ResolvedRefs) and the generated Service. Use in-cluster connectivity or port forwarding if the playground does not expose a LoadBalancer address.
+## 4. Check your progress
 
-### Check progress and finish
+The automated checker evaluates:
+- Gateway public exists
+- HTTPRoute web-route Accepted
+- HTTP through generated Gateway Service succeeds
 
-Exit the lab shell to return to the repository root. Repeat the checker after each change; PASS means the objective is satisfied, TODO means work remains, and BLOCKED means a prerequisite or timeout needs investigation. Use verbose output for diagnostics.
+From the exercise directory (including the lab shell):
+
+```bash
+./check.sh --verbose
+```
+
+Or from the repository root:
 
 ```bash
 ./lab.sh check 11 --verbose
+```
+
+PASS = objective satisfied; TODO = work remains; BLOCKED = missing prerequisite or timeout. An initial incomplete result is normal. Repeat checks after each change.
+
+## 5. If stuck
+
+From the repository root:
+
+```bash
 ./lab.sh hint 11
-# Only if stuck, reveal the reference answer:
 ./lab.sh solution 11
-# After completion, on the same disposable context:
+```
+
+The reference solution teaches individual commands and a short memory aid. You do not need to memorize automation pipelines.
+
+## 6. Finish or repeat
+
+Exit the lab shell before running these commands from the repository root:
+
+```bash
 ./lab.sh cleanup 11 --yes
-# Alternatively, to restart the current lab:
+# To restart instead:
 # ./lab.sh reset 11 --yes
 ```
 
-These commands are examples for the development release, not live-tested KodeKloud results. Check the original completion checklist above; do not treat example inspection output as proof of passing.
+## Limitations and manual verification
+
+The checker does not independently inspect every listener, class or route field. Verify Gateway status and configuration manually. Use in-cluster access or port forwarding if external access is unavailable.
+
+The setup and examples are development recipes; live KodeKloud compatibility has not been comprehensively tested. Passing the automated checks does not replace the manual criteria listed above.
