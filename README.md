@@ -8,6 +8,10 @@
 
 **[50 guided labs + 20 exam-style challenges](coursework/cilium/README.md).** This is the main progressive Cilium learning path. Use the existing Cilium environment and work through F01–F50 before E01–E20. The older beginner mini-labs below are retained as a prototype.
 
+## DNS troubleshooting coursework
+
+**[12 progressive DNS labs](coursework/dns/README.md).** Start with resolver inspection, then Service DNS, CoreDNS, headless Services, network policy and multi-fault exam-style recovery. Reuse the standard Kubernetes playground.
+
 ## Earlier Cilium beginner mini-labs (prototype)
 
 **[Start here for hands-on Cilium practice](cilium-labs/README.md).** Ten short guided drills on one existing Cilium cluster, with simple live checks and no answer files. Complete these before attempting the full Cilium exercises if the original labs feel too difficult.
