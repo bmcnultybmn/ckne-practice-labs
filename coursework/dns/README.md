@@ -2,17 +2,50 @@
 
 Twelve original labs. Progress from guided DNS lookups to independent troubleshooting. Use the same existing Kubernetes multi-node playground for all of them; no Docker, Kind, Cilium installation or cluster rebuild required. The tasks are original practice scenarios, not copies of paid Killercoda scenarios.
 
-## Start
+## Choose your playground
 
-Open the [KodeKloud Kubernetes multi-node playground](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest). From its control-plane terminal (disposable training cluster only):
+| Platform | Which environment to open | Suitable exercises |
+|---|---|---|
+| KodeKloud | [Kubernetes multi-node (latest)](https://kodekloud.com/playgrounds/playground-kubernetes-multi-node-latest) — two nodes, Canal CNI with Calico policy enforcement | D01–D12; recommended default |
+| Killercoda | [Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes) — two kubeadm nodes, 2 GB RAM each | D01–D12; confirm policy enforcement for D09 |
+| Killercoda CKNE course | [CKNE course](https://killercoda.com/course/ckne) → Playgrounds and Introduction → **Playground Two Nodes (Cilium)** | D01–D12; especially useful for comparing D09 with Cilium enforcement |
+
+Do not launch the paid DNS Troubleshooting **scenario** to host these drills: it contains its own assessment fixtures. Use an empty playground instead. No Docker, Kind, cluster installation or changes to kube-system are needed for these 12 DNS labs.
+
+The playground specifications are published by the providers; the coursework has not been run live in either platform. The DNS runner discovers the actual cluster domain instead of assuming cluster.local. A working DNS baseline, kubectl, bash, Git, Python 3, outbound image access and a policy-enforcing CNI for D09 are required.
+
+## Complete first-time setup — both platforms
+
+Open the chosen disposable playground and paste the following block into its control-plane terminal. If git or Python 3 is missing, install just those utilities on the disposable host (e.g. sudo apt-get update and sudo apt-get install -y git python3). Do not install a new CNI.
 
 ```bash
-git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
-cd ckne-practice-labs
-# In an existing clone, use git pull --ff-only instead.
-./lab.sh env standard --yes
+(
+set -e
+command -v git
+command -v python3
+command -v kubectl
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl -n kube-system get svc kube-dns
+kubectl -n kube-system get pods -l k8s-app=kube-dns
+REPO="$HOME/ckne-practice-labs"
+if [ -d "$REPO/.git" ]; then
+  git -C "$REPO" pull --ff-only
+else
+  git clone https://github.com/bmcnultybmn/ckne-practice-labs.git "$REPO"
+fi
+cd "$REPO"
 ./coursework/dns/lab.sh start D01 --yes
+)
+cd "$HOME/ckne-practice-labs"
 ./coursework/dns/lab.sh D01
+```
+
+Start creates the first fixture: web Deployment and Service, diagnostic client Deployment and peer Pod. It checks healthy baseline DNS and HTTP before applying each question's fault. Netshoot supplies dig, nslookup and curl inside the diagnostic pods; no host-side DNS utilities are necessary.
+
+After performing the task, run:
+
+```bash
 ./coursework/dns/lab.sh check D01
 ```
 
@@ -23,7 +56,13 @@ Next:
 ./coursework/dns/lab.sh check D02
 ```
 
-Each start recreates only the owned coursework namespaces ckne-dns and ckne-dns-other. It uses the existing DNS configuration and never modifies kube-system. Wait for fixture images to pull. The client is a Deployment (use kubectl exec deploy/client); peer is a standalone diagnostic pod. If a setup failed, reset the current question. The standard playground must have healthy cluster DNS, outbound image access and a policy-enforcing CNI for D09. Cluster domain is detected dynamically.
+### Platform-specific notes
+
+- KodeKloud: the advertised session is one hour and can be extended. Canal should enforce the Kubernetes NetworkPolicy used by D09.
+- Killercoda: the standard playground is advertised with two 2 GB nodes; paid memberships offer longer sessions. On the CKNE Cilium playground, use the existing Cilium cluster unchanged. If D09's initial DNS restriction is not effective or the repair fails, inspect the actual resolver IP, DNS Service and CNI policy handling. The D09 question documents the potential NodeLocal DNS or Service DNAT difference.
+- For D10–D11 the fixture uses the running CoreDNS Deployment's image to launch a separate local resolver. It does not restart or modify the real CoreDNS. An IPv4 Service DNS cluster using a typical kube-system/coredns Deployment is assumed.
+
+Each start recreates only the owned coursework namespaces ckne-dns and ckne-dns-other. Wait for fixture images to pull. The client is a Deployment (use kubectl exec deploy/client); peer is a standalone diagnostic pod. If a setup failed, reset the current question. If baseline DNS fails, inspect the environment before starting the exercises.
 
 ## Learning order
 

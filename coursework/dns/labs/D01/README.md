@@ -8,7 +8,7 @@
 ./coursework/dns/lab.sh start D01 --yes
 ```
 
-**Starting state:** Healthy web Service and a debug pod called client.
+**Starting state:** Healthy web Service and a diagnostic Deployment called client and a peer Pod.
 
 ## Task
 

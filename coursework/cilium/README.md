@@ -4,6 +4,9 @@
 
 ## Setup once
 
+**Alternative playground worth investigating:** the [Killercoda CKNE course](https://killercoda.com/course/ckne) advertises a two-node Cilium playground, and separate Hubble, ClusterMesh, Istio, Jaeger, tcpdump and Helm environments. The existing Cilium coursework runner currently requires the dedicated `kind-ckne-cilium` context; do not run its Kind bootstrap on a managed Killercoda cluster or rename a context just to bypass the guard. Portability to the preinstalled Killercoda Cilium playground requires adapting and validating that runner. The DNS coursework already supports an existing disposable Kubernetes context.
+
+
 Open the [Ubuntu playground / full VM setup instructions](../../environments/README.md) and create the **cilium** profile. Reuse the working kind-ckne-cilium context; do not rebuild between labs. This coursework needs Cilium, Gateway API, Hubble and metrics from that profile, not the bare profile. Use a disposable VM if KodeKloud blocks Docker/eBPF.
 
 From the repo root:
