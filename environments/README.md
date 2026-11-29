@@ -108,6 +108,10 @@ cd "$HOME/ckne-practice-labs"
 
 ## 3. Cilium — main networking environment — `cilium`
 
+**BPF mount safeguard:** a KodeKloud Ubuntu run created the three Kind nodes successfully but Cilium's `mount-bpf-fs` init container failed with `permission denied`. The bootstrap now checks/mounts BPFFS inside each Kind node before Helm and uses `bpf.autoMount.enabled=false` only after verifying those mounts. If the node itself cannot mount BPFFS, setup stops immediately instead of waiting eight minutes. This is a supported Cilium configuration, not a workaround for provider security restrictions. It has not yet been live-validated in KodeKloud. If blocked, use a full disposable Ubuntu VM or the preconfigured Killercoda Cilium playground (the coursework runner still requires adaptation for non-Kind contexts).
+
+For a fresh session, use the recipe below. To retry a previously failed installation in the same session, `cd ~/ckne-practice-labs`, `git pull --ff-only`, then `./lab.sh env cilium --yes`. The script reuses the named Kind cluster; no need to reinstall Docker or delete it. If BPFFS fails again, do not repeatedly reinstall Cilium.
+
 **Open:** [Ubuntu 24.04 playground](https://kodekloud.com/playgrounds/playground-ubuntu) or [Ubuntu 24.04 multi-node](https://kodekloud.com/playgrounds/playground-ubuntu-24-04-multi-node), alternatively a disposable Ubuntu VM.
 
 **Exercises:** 02, 04, 07, 11, 14, 16, 17, 18, 20, 22.

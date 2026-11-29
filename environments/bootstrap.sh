@@ -24,7 +24,29 @@ nodes:
 - role: worker
 YAML
 }
-install_cilium(){ local name=$1; shift; helm repo add cilium https://helm.cilium.io/ --force-update; helm repo update cilium; helm upgrade --install cilium cilium/cilium --version "$CILIUM_VERSION" --kube-context "kind-$name" -n kube-system --set kubeProxyReplacement=true --set k8sServiceHost="$name-control-plane" --set k8sServicePort=6443 --set ipam.mode=kubernetes --set operator.replicas=1 --set hubble.relay.enabled=true --set prometheus.enabled=true --set gatewayAPI.enabled=true "$@" --wait --timeout 8m; kubectl --context "kind-$name" wait --for=condition=Ready node --all --timeout=180s; }
+# Test and mount BPFFS inside each dedicated Kind node before Helm.
+# Do not bypass a provider's kernel/security restrictions.
+prepare_bpffs(){
+  local name=$1 nodes node
+  nodes=$(kind get nodes --name "$name")
+  [[ -n "$nodes" ]] || { echo "BLOCKED: no nodes found for $name" >&2; return 2; }
+  while IFS= read -r node; do
+    echo "Checking BPF filesystem on $node..."
+    if ! docker exec "$node" sh -ec '
+      if [ "$(findmnt -n -o FSTYPE --mountpoint /sys/fs/bpf)" != bpf ]; then
+        mount -t bpf bpf /sys/fs/bpf
+      fi
+      test "$(findmnt -n -o FSTYPE --mountpoint /sys/fs/bpf)" = bpf
+    '; then
+      echo "BLOCKED: $node cannot mount /sys/fs/bpf." >&2
+      echo "Cilium cannot start without BPFFS. Use a full disposable VM or a preconfigured Cilium playground." >&2
+      echo "No Helm installation attempted by this run; the Kind cluster is retained for diagnosis." >&2
+      return 2
+    fi
+    echo "OK: $node BPFFS mounted"
+  done <<< "$nodes"
+}
+install_cilium(){ local name=$1; shift; prepare_bpffs "$name"; helm repo add cilium https://helm.cilium.io/ --force-update; helm repo update cilium; helm upgrade --install cilium cilium/cilium --version "$CILIUM_VERSION" --kube-context "kind-$name" -n kube-system --set bpf.autoMount.enabled=false --set kubeProxyReplacement=true --set k8sServiceHost="$name-control-plane" --set k8sServicePort=6443 --set ipam.mode=kubernetes --set operator.replicas=1 --set hubble.relay.enabled=true --set prometheus.enabled=true --set gatewayAPI.enabled=true "$@" --wait --timeout 8m || { echo "Cilium installation did not become ready; inspecting pods and events." >&2; kubectl --context "kind-$name" -n kube-system get pods -o wide >&2 || true; kubectl --context "kind-$name" -n kube-system get events --sort-by=.lastTimestamp | tail -20 >&2 || true; return 1; }; kubectl --context "kind-$name" wait --for=condition=Ready node --all --timeout=180s; }
 gateway(){ kubectl --context "$1" apply -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/$GATEWAY_VERSION/standard-install.yaml"; }
 if [[ $profile == bare ]]; then create ckne-bare 10.244.0.0/16 10.96.0.0/16 iptables; kubectl config use-context kind-ckne-bare; exit; fi
 if [[ $profile == multicluster ]]; then
