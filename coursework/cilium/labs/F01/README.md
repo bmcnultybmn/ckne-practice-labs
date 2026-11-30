@@ -4,7 +4,7 @@
 
 ## Start
 
-From the repository root:
+From the repository root, after following the [environment setup](../../README.md#setup-once--choose-an-environment). On Killercoda, export CKNE_COURSE_CONTEXT as described there first.
 ```bash
 ./coursework/cilium/lab.sh start F01 --yes
 ```

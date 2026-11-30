@@ -2,12 +2,31 @@
 
 **50 guided labs + 20 original exam-style challenges.** This is the practical learning path; the older cilium-labs folder is the prototype, and the original 22 exercises remain separate assessments. Start F01 and progress in numerical order. No theory lectures or timer for guided labs. The exam-style questions are not real exam questions.
 
-## Setup once
+## Setup once — choose an environment
 
-**Alternative playground worth investigating:** the [Killercoda CKNE course](https://killercoda.com/course/ckne) advertises a two-node Cilium playground, and separate Hubble, ClusterMesh, Istio, Jaeger, tcpdump and Helm environments. The existing Cilium coursework runner currently requires the dedicated `kind-ckne-cilium` context; do not run its Kind bootstrap on a managed Killercoda cluster or rename a context just to bypass the guard. Portability to the preinstalled Killercoda Cilium playground requires adapting and validating that runner. The DNS coursework already supports an existing disposable Kubernetes context.
+### Option A: Killercoda preconfigured Cilium (recommended after the KodeKloud BPF mount failure)
 
+Open the [Killercoda CKNE course](https://killercoda.com/course/ckne), then Playgrounds and Introduction → Playground Two Nodes (Cilium). Use the existing disposable cluster, not an assessment scenario. No Kind, Docker, Helm installation or CNI replacement required.
 
-Open the [Ubuntu playground / full VM setup instructions](../../environments/README.md) and create the **cilium** profile. Reuse the working kind-ckne-cilium context; do not rebuild between labs. This coursework needs Cilium, Gateway API, Hubble and metrics from that profile, not the bare profile. Use a disposable VM if KodeKloud blocks Docker/eBPF.
+From its control-plane terminal:
+```bash
+kubectl get nodes
+kubectl -n kube-system get ds cilium
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
+export CKNE_COURSE_CONTEXT="$(kubectl config current-context)"
+./coursework/cilium/lab.sh start F01 --yes
+./coursework/cilium/lab.sh F01
+./coursework/cilium/lab.sh check F01
+```
+
+If already cloned, use `cd ~/ckne-practice-labs && git pull --ff-only` instead of cloning again. Export the context variable again in each new terminal. Only set it on a disposable Cilium training cluster. The runner verifies the selected context and Cilium DaemonSet, creates its own labelled namespace, and refuses to delete unowned namespaces on existing clusters.
+
+F01 only asks you to identify the existing Cilium DaemonSet namespace; the shared fixture is created for later drills. The first basic exercises should work with a healthy Cilium cluster, but exact feature configuration varies by playground. Helm release checks, Kubernetes IPAM/node CIDRs, Hubble, Gateway API, metrics and L7 proxy labs may need a different preconfigured playground or additional adaptation. Do not reinstall or upgrade Cilium just to make a checker pass. External playground support is not yet live-tested.
+
+### Option B: Dedicated Kind on a full disposable Ubuntu VM
+
+Open the [Ubuntu playground / full VM setup instructions](../../environments/README.md) and create the **cilium** profile. Reuse the working kind-ckne-cilium context; do not rebuild between labs. This coursework needs Cilium, Gateway API, Hubble and metrics from that profile, not the bare profile. The KodeKloud Ubuntu playground tested by the user denied BPFFS mounts; use a full disposable VM for this option.
 
 From the repo root:
 ```bash

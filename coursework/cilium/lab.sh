@@ -6,7 +6,25 @@ work="$root/.work"
 ns=ckne-course
 k(){ kubectl -n "$ns" "$@"; }
 die(){ echo "BLOCKED — $*" >&2; exit 2; }
-ctx(){ [[ $(kubectl config current-context) == kind-ckne-cilium ]] || die "Use the dedicated kind-ckne-cilium context (environment guide)."; }
+ctx(){
+  local actual
+  actual=$(kubectl config current-context) || die "No Kubernetes context."
+  if [[ "$actual" != kind-ckne-cilium ]]; then
+    [[ -n "${CKNE_COURSE_CONTEXT:-}" && "$actual" == "$CKNE_COURSE_CONTEXT" ]] || die "For an existing disposable Cilium playground, export CKNE_COURSE_CONTEXT=\$(kubectl config current-context). See coursework/cilium/README.md."
+  fi
+  kubectl -n kube-system get ds cilium >/dev/null || die "This context does not have the expected Cilium DaemonSet."
+}
+owned(){
+  local label current_id
+  if kubectl get ns "$ns" >/dev/null 2>&1; then
+    label=$(kubectl get ns "$ns" -o jsonpath='{.metadata.labels.ckne-course-owner}')
+    if [[ "$label" != cilium-coursework ]]; then
+      # Keep backward compatibility with previously created coursework on our named Kind cluster only.
+      current_id=$(current)
+      [[ $(kubectl config current-context) == kind-ckne-cilium && "$current_id" =~ ^(F(0[1-9]|[1-4][0-9]|50)|E(0[1-9]|1[0-9]|20)|incomplete)$ ]] || die "Namespace $ns exists but is not marked as owned by this coursework. Refusing to change it."
+    fi
+  fi
+}
 yes(){ [[ ${1:-} == --yes ]] || die "Pass --yes for this disposable cluster."; }
 valid(){ [[ ${1:-} =~ ^(F(0[1-9]|[1-4][0-9]|50)|E(0[1-9]|1[0-9]|20))$ ]] || die "Choose F01–F50 or E01–E20."; }
 pod_name(){ if [[ $1 == web ]]; then k get pod -l app=web -o jsonpath='{.items[0].metadata.name}'; else echo "$1"; fi; }
@@ -32,6 +50,7 @@ saved_counter(){ local metric; read -r -p 'Counter name: ' metric || return 42; 
 current(){ k get ns "$ns" -o jsonpath='{.metadata.annotations.ckne-course/id}' 2>/dev/null || true; }
 fixture(){
   kubectl create ns "$ns" --dry-run=client -o yaml | kubectl apply -f -
+  kubectl label ns "$ns" ckne-course-owner=cilium-coursework --overwrite
   k create deploy web --image=nginx:1.27
   k expose deploy web --port=80 --target-port=80
   k rollout status deploy/web --timeout=180s
@@ -41,10 +60,10 @@ fixture(){
     k wait --for=condition=Ready "pod/$p" --timeout=180s
   done
 }
-drop_ns(){ kubectl delete ns "$ns" --ignore-not-found --wait=true --timeout=120s; }
+drop_ns(){ owned; kubectl delete ns "$ns" --ignore-not-found --wait=true --timeout=120s; }
 start(){
   local id=$1 old oldmode
-  ctx; valid "$id"; yes "${2:-}"
+  ctx; valid "$id"; yes "${2:-}"; owned
   source "labs/$id/spec.sh"
   old=$(current)
   if [[ $old == "$id" && ${3:-} != reset ]]; then echo "Already active: $id. Use reset to restart."; return; fi
@@ -52,6 +71,7 @@ start(){
   kubectl wait --for=condition=Ready node --all --timeout=120s
   if [[ -n "$old" && -f "labs/$old/spec.sh" ]]; then oldmode=$(grep '^mode=' "labs/$old/spec.sh" | cut -d= -f2); else oldmode=unknown; fi
   if [[ "$oldmode" != read || ${3:-} == reset ]]; then drop_ns; fixture; fi
+  kubectl label ns "$ns" ckne-course-owner=cilium-coursework --overwrite
   mkdir -p "$work"
   rm -f "$work/flows.txt" "$work/metrics.txt"
   kubectl annotate ns "$ns" "ckne-course/id=incomplete" --overwrite
@@ -61,7 +81,7 @@ start(){
 }
 run_checks(){
   local id=$1
-  ctx; valid "$id"
+  ctx; valid "$id"; owned
   [[ $(current) == "$id" ]] || die "Start this lab first: ./coursework/cilium/lab.sh start $id --yes"
   source "labs/$id/spec.sh"
   local passed=0 total=0 pending=0 rc
