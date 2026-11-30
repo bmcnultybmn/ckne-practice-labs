@@ -1,5 +1,7 @@
 # CKNE practice labs
 
+**Killercoda users:** see the [separate Killercoda environment setup files](environments/killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
+
 22 independent, curriculum-mapped learning exercises with a KodeKloud-style terminal checker. These are original study scenarios, not actual examination questions or an official course. No timer. Learn, retry, read hints, then repeat without hints.
 
 **Status:** initial development release. Shell syntax, manifest YAML parsing and mocked checker behavior are tested locally; no live Kubernetes, Docker or KodeKloud tests have been performed. The advanced exercises have documented prerequisites and limitations. See [environment guide](environments/README.md) before starting.

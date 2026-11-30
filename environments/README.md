@@ -1,5 +1,7 @@
 # Environment setup — complete copy-and-paste recipes
 
+**Killercoda users:** see the [separate Killercoda environment setup files](killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
+
 Choose the profile for your exercise, open the matching playground, then paste the setup block for that profile. These recipes use the repository's existing [Ubuntu dependency installer](install-ubuntu.sh), [cluster bootstrap](bootstrap.sh) and [version pins](versions.env); there is no need to assemble the cluster yourself. See [SETUP.md](../SETUP.md) for all 22 exercise mappings and the [recommended study order](../README.md#recommended-study-order--all-22-exercises).
 
 **Only use disposable training infrastructure.** The commands create or modify clusters, install packages and may change networking. Do not run them against a work/production cluster. Never install Docker on a managed Kubernetes playground.

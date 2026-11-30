@@ -1,5 +1,7 @@
 # DNS troubleshooting coursework — CKNE
 
+**Killercoda users:** see the [separate Killercoda environment setup files](../../environments/killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
+
 Twelve original labs. Progress from guided DNS lookups to independent troubleshooting. Use the same existing Kubernetes multi-node playground for all of them; no Docker, Kind, Cilium installation or cluster rebuild required. The tasks are original practice scenarios, not copies of paid Killercoda scenarios.
 
 ## Choose your playground

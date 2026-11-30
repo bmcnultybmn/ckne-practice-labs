@@ -1,5 +1,7 @@
 # CKNE playground and setup guide
 
+**Killercoda users:** see the [separate Killercoda environment setup files](environments/killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
+
 ## 1. Choose the playground
 
 | Code | KodeKloud playground | Exercises | What to do |

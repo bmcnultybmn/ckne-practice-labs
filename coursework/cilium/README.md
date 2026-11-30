@@ -1,5 +1,7 @@
 # Cilium coursework — CKNE practice
 
+**Killercoda users:** see the [separate Killercoda environment setup files](../../environments/killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
+
 **50 guided labs + 20 original exam-style challenges.** This is the practical learning path; the older cilium-labs folder is the prototype, and the original 22 exercises remain separate assessments. Start F01 and progress in numerical order. No theory lectures or timer for guided labs. The exam-style questions are not real exam questions.
 
 ## Setup once — choose an environment
