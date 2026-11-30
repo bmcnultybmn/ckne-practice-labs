@@ -4,43 +4,130 @@ Separate environment recipes for the preconfigured Killercoda playgrounds. These
 
 Open [Killercoda CKNE](https://killercoda.com/course/ckne) → Playgrounds and Introduction. Provider catalogue: https://killercoda.com/ckne. Use an empty disposable playground, not a paid assessment scenario with existing faults.
 
-## Main Cilium coursework — copy/paste
+## START HERE — brand-new Killercoda session
 
-Open **Playground Two Nodes (Cilium)**. From its terminal:
+Open the playground shown below. Paste its entire first block into the new terminal. No previous repository clone, environment variable or setup is assumed. These recipes use the already installed Kubernetes/Cilium and do not build Kind.
+
+### A. Cilium coursework
+
+**Open:** [Killercoda CKNE](https://killercoda.com/course/ckne) → Playground Two Nodes (Cilium).
+
+**1. Paste once per new playground:**
 
 ```bash
-REPO="$HOME/ckne-practice-labs"
-if [ -d "$REPO/.git" ]; then
-  git -C "$REPO" pull --ff-only
-else
-  git clone https://github.com/bmcnultybmn/ckne-practice-labs.git "$REPO"
-fi
-cd "$REPO"
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
 source environments/killercoda/cilium.sh --yes
+alias k=kubectl
 ```
 
-The setup is read-only and binds CKNE_COURSE_CONTEXT to the current cluster for the coursework runner. Run the profile again in each new terminal, or after opening a new playground. Only use --yes in a disposable training cluster. Use bash, Git, kubectl and Python 3. If a utility is missing, install only that utility if the provider permits.
-
-Then start your current question (F01 shown; substitute F14 or another question as appropriate):
+**2. Start and display your exercise (F01 shown):**
 
 ```bash
 ./coursework/cilium/lab.sh start F01 --yes
 ./coursework/cilium/lab.sh F01
+```
+
+**3. Do the task, then check:**
+
+```bash
 ./coursework/cilium/lab.sh check F01
 ```
 
-The setup profile itself does not reset your exercises. Only the separate coursework runner starts/resets the lab fixture.
-
-## DNS coursework
-
-Open **Playground Two Nodes (Cilium)** or the [standard Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes). Clone/update the repo as above, then:
+**4. Next exercise:**
 
 ```bash
+./coursework/cilium/lab.sh start F02 --yes
+./coursework/cilium/lab.sh F02
+```
+
+Replace F01/F02 with your actual question ID, including E01–E20 for exam challenges. No need to clone again while the session is alive. The setup script sets the coursework context in the current shell; source it again in a new terminal. If it reports BLOCKED, stop and inspect the error before starting a lab.
+
+### B. DNS coursework
+
+**Open:** [standard Kubernetes playground](https://killercoda.com/playgrounds/scenario/kubernetes) or Playground Two Nodes (Cilium).
+
+**1. Paste once per new playground:**
+
+```bash
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
 source environments/killercoda/dns.sh --yes
+alias k=kubectl
+```
+
+**2. Start and display:**
+
+```bash
 ./coursework/dns/lab.sh start D01 --yes
 ./coursework/dns/lab.sh D01
+```
+
+**3. After doing the task:**
+
+```bash
 ./coursework/dns/lab.sh check D01
 ```
+
+### C. Hubble coursework
+
+**Open:** Playground Hubble on the CKNE course.
+
+```bash
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
+source environments/killercoda/hubble.sh --yes
+alias k=kubectl
+```
+
+If the preflight succeeds, start F35:
+
+```bash
+./coursework/cilium/lab.sh start F35 --yes
+./coursework/cilium/lab.sh F35
+```
+
+Check after doing the task with `./coursework/cilium/lab.sh check F35`. The agent-local Hubble CLI must be available for these checks.
+
+### D. Gateway API coursework
+
+**Open:** Playground Two Nodes (Cilium). Gateway API may not be installed on every session; the profile checks this before proceeding.
+
+```bash
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
+source environments/killercoda/gateway.sh --yes
+alias k=kubectl
+```
+
+If preflight succeeds:
+
+```bash
+./coursework/cilium/lab.sh start F42 --yes
+./coursework/cilium/lab.sh F42
+```
+
+Check after doing the task with `./coursework/cilium/lab.sh check F42`.
+
+### E. Other environments
+
+The table below lists the corresponding playground and profile. In a **new session**, clone the repository and enter it first:
+
+```bash
+git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
+cd ckne-practice-labs
+```
+
+Then source the chosen profile (e.g. `source environments/killercoda/istio-sidecar.sh --yes`). These specialist profiles are currently preflight/inspection only unless the table explicitly identifies compatible coursework. They do not automatically start the original 22 exercises.
+
+### Already cloned in the same session?
+
+```bash
+cd ~/ckne-practice-labs
+git pull --ff-only
+```
+
+Then source the relevant profile again. Do not clone a second copy.
 
 ## Profile lookup
 
@@ -65,15 +152,6 @@ source environments/killercoda/dns.sh --yes
 | [multus.sh](multus.sh) | Playground Two Nodes (Cilium) | Readiness inspection only; original 05 still needs Multus and secondary CNI plugins. |
 | [inference.sh](inference.sh) | Playground Two Nodes (Cilium) | Readiness inspection only; original 12 still needs compatible controller, inference CRDs and endpoint picker. |
 | [wireguard.sh](wireguard.sh) | Playground Two Nodes (Cilium) | Inspect encryption setting; original 17 needs compatible kernel and dedicated cluster configuration. |
-
-After cloning/updating, run the relevant profile from the repository root, e.g.:
-
-```bash
-source environments/killercoda/hubble.sh --yes
-source environments/killercoda/gateway.sh --yes
-```
-
-These are examples of different profile commands; choose only the one you need. They are not steps to run all at once.
 
 ### ClusterMesh (two clusters)
 

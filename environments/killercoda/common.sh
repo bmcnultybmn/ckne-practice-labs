@@ -37,6 +37,11 @@ kc_setup(){
     kc_warn "This is host inspection only. Install Kubernetes/Cilium separately using the playground instructions. Original lab 01 is not portable yet."
     return 0
   fi
+  # These playgrounds may be plain Linux hosts without Kubernetes.
+  case "$profile" in
+    tcpdump) kc_tool tcpdump || return 2; tcpdump --version | head -1; return 0 ;;
+    ip-iptables) kc_tool ip || return 2; kc_tool iptables || return 2; ip -br addr; ip route; return 0 ;;
+  esac
   kc_tool kubectl || return 2
   kc_tool python3 || return 2
   if [[ "$profile" == clustermesh ]]; then
@@ -55,12 +60,13 @@ kc_setup(){
   printf 'Selected context: %s\n' "$context"
   kc_get get nodes -o wide || return 2
   kubectl wait --for=condition=Ready node --all --timeout=90s || return 2
-  if [[ "$profile" == dns ]]; then
-    kc_get -n kube-system get svc kube-dns || return 2
-    kc_get -n kube-system get pods -l k8s-app=kube-dns || return 2
-  else
-    kc_cilium || return 2
-  fi
+  case "$profile" in
+    dns)
+      kc_get -n kube-system get svc kube-dns || return 2
+      kc_get -n kube-system get pods -l k8s-app=kube-dns || return 2 ;;
+    cilium|cilium-one-node|hubble|gateway|metrics|bgp|egress|multus|inference|wireguard)
+      kc_cilium || return 2 ;;
+  esac
   case "$profile" in
     cilium|cilium-one-node)
       printf 'IPAM: %s\n' "$(kc_config ipam)"
@@ -86,10 +92,15 @@ kc_setup(){
       kc_get get ns --show-labels || return 2
       kc_warn "Verify sidecar injection for the exercise namespace. No namespace labels changed by this setup."
       ;;
-    istio-ambient|jaeger)
+    istio-ambient)
       kc_get -n istio-system get pods || return 2
       kc_get get pods -A || return 2
-      kc_warn "Inspect the playground's supplied mesh/tracing example. Original sidecar and tracing labs have different fixtures."
+      kc_warn "Inspect the playground's ambient mesh. Original lab 19 requires sidecar mode."
+      ;;
+    jaeger)
+      kc_get get pods -A || return 2
+      kc_get get svc -A || return 2
+      kc_warn "Inspect the supplied tracing components. Original lab 21 requires its own compatible demo/collector."
       ;;
     helm)
       kc_tool helm || return 2
@@ -129,9 +140,10 @@ kc_setup(){
   esac
   # Only bind the Cilium coursework context after validation. This stays in the
   # user's current shell if the profile wrapper was sourced.
-  if [[ "$profile" != dns ]]; then
-    export CKNE_COURSE_CONTEXT="$context"
-  fi
+  case "$profile" in
+    cilium|cilium-one-node|hubble|gateway|metrics|bgp|egress|multus|inference|wireguard)
+      export CKNE_COURSE_CONTEXT="$context" ;;
+  esac
   printf 'Environment inspection complete. No cluster configuration changed.\n'
   if [[ "$profile" == dns ]]; then
     printf 'Next: ./coursework/dns/lab.sh start D01 --yes\n'
