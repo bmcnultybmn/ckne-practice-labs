@@ -53,7 +53,7 @@ Each start prepares an independent fixture in namespace ckne-course, reusing the
 ./coursework/cilium/lab.sh cleanup --yes
 ```
 
-Commands are written from the repository root. The optional `agent allowed` helper runs a command inside the Cilium agent on the node hosting the selected client; `agent web` uses the web pod's node. It avoids memorising long shell substitutions. Use normal kubectl commands yourself too. A checker may need a few seconds after policy/Gateway changes; rerun it rather than resetting. A missing component may report BLOCKED or TODO; inspect the error.
+Commands are written from the repository root. Use native `kubectl`, `cilium-dbg`, and `hubble` commands for all learning tasks. To inspect an agent, use `kubectl -n ckne-course get pod allowed -o wide` (or the relevant workload), then `kubectl -n kube-system get pods -l k8s-app=cilium -o wide` to find the agent on the same node. Run the command with `kubectl -n kube-system exec CILIUM_POD_NAME -c cilium-agent -- COMMAND`, replacing the placeholders. The lab runner is for setup, displaying tasks, hints and solutions, checking and cleanup; its internal helper is retained for compatibility, not as an exam command. A checker may need a few seconds after policy/Gateway changes; rerun it rather than resetting. A missing component may report BLOCKED or TODO; inspect the error.
 
 ## All 70 questions
 
