@@ -1,12 +1,12 @@
 # Killercoda environment setup — CKNE
 
-Separate environment recipes for the preconfigured Killercoda playgrounds. These do not replace the existing [KodeKloud / Kind setup guide](../README.md). No Docker installation, Kind creation, CNI replacement or Helm upgrades are performed by these recipes.
+Separate environment recipes for the preconfigured Killercoda playgrounds. These do not replace the existing [KodeKloud / Kind setup guide](../README.md). No Docker installation, Kind creation or CNI replacement. The explicit cilium-full.sh profile updates features in the existing Helm release without changing the chart version; all other profiles remain inspection-only.
 
 Open [Killercoda CKNE](https://killercoda.com/course/ckne) → Playgrounds and Introduction. Provider catalogue: https://killercoda.com/ckne. Use an empty disposable playground, not a paid assessment scenario with existing faults.
 
 ## START HERE — brand-new Killercoda session
 
-Open the playground shown below. Paste its entire first block into the new terminal. No previous repository clone, environment variable or setup is assumed. These recipes use the already installed Kubernetes/Cilium and do not build Kind.
+Open the playground shown below. Paste its entire first block into the new terminal. No previous repository clone, environment variable or setup is assumed. These recipes use the already installed Kubernetes/Cilium and do not build Kind. Full setup enables Hubble, Gateway API and metrics on the disposable cluster and verifies readiness.
 
 ### A. Cilium coursework
 
@@ -17,7 +17,7 @@ Open the playground shown below. Paste its entire first block into the new termi
 ```bash
 git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
 cd ckne-practice-labs
-source environments/killercoda/cilium.sh --yes
+source environments/killercoda/cilium-full.sh --yes
 alias k=kubectl
 ```
 
@@ -91,12 +91,12 @@ Check after doing the task with `./coursework/cilium/lab.sh check F35`. The agen
 
 ### D. Gateway API coursework
 
-**Open:** Playground Two Nodes (Cilium). Gateway API may not be installed on every session; the profile checks this before proceeding.
+**Open:** Playground Two Nodes (Cilium). Use the full setup to install missing Gateway API CRDs and enable its controller.
 
 ```bash
 git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
 cd ckne-practice-labs
-source environments/killercoda/gateway.sh --yes
+source environments/killercoda/cilium-full.sh --yes
 alias k=kubectl
 ```
 
@@ -133,6 +133,7 @@ Then source the relevant profile again. Do not clone a second copy.
 
 | Profile file | Playground to open | Coursework / limitations |
 |---|---|---|
+| [cilium-full.sh](cilium-full.sh) | Playground Two Nodes (Cilium) | Explicit full setup: Hubble, Gateway API, agent metrics; requires deployed Helm release cilium 1.16–1.20. |
 | [cilium.sh](cilium.sh) | Playground Two Nodes (Cilium) | Main Cilium coursework F01–F50 / E01–E20; feature-specific exceptions below. |
 | [cilium-one-node.sh](cilium-one-node.sh) | Playground One Node (Cilium) | Single-node fallback for basic inspection and policies; not cross-node tests. |
 | [dns.sh](dns.sh) | Playground Two Nodes (Cilium), or standard Kubernetes playground | DNS coursework D01–D12. |
@@ -165,7 +166,7 @@ Replace the placeholders with the two actual context names. If the playground pr
 ## Compatibility and original exercises
 
 - The Cilium F/E and DNS D coursework runners already support existing disposable clusters; the Cilium runner requires the context opt-in and owns only its labelled ckne-course namespace.
-- F01–F50 / E01–E20 are not guaranteed to work unchanged on every playground. Features and versions vary. The profiles only inspect prerequisites; a successful check is not proof that all labs work. For example, Helm release name, Kubernetes IPAM, node CIDRs, Hubble, Gateway API, Envoy/L7 proxy and metrics may differ.
+- F01–F50 / E01–E20 are not guaranteed to work unchanged on every playground. Features and versions vary. The full profile configures missing core features; the other profiles only inspect prerequisites; a successful check is not proof that all labs work. For example, Helm release name, Kubernetes IPAM, node CIDRs, Hubble, Gateway API, Envoy/L7 proxy and metrics may differ.
 - The original 22 exercises retain their existing setup/cleanup and context safeguards. Some hardcode Kind names, use Docker targets, modify cluster-wide features or assume a particular version. Do not bypass those guards on a Killercoda cluster. The profile lookup identifies candidate environments, not automatically ported exercises.
 - BGP, egress, Multus, inference and WireGuard scripts are readiness/inspection recipes, not installations. Where prerequisites are missing, use a suitable dedicated environment or adapt the lab explicitly.
 - No-K8s playground: use the provider's installation guidance. The bare profile here only inspects host prerequisites. Do not run the Kind bootstrap there unless you have verified a full compatible VM and explicitly want nested Kind.

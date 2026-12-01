@@ -8,7 +8,7 @@
 
 ### Option A: Killercoda preconfigured Cilium (recommended after the KodeKloud BPF mount failure)
 
-Open the [Killercoda CKNE course](https://killercoda.com/course/ckne), then Playgrounds and Introduction → Playground Two Nodes (Cilium). Use the existing disposable cluster, not an assessment scenario. No Kind, Docker, Helm installation or CNI replacement required.
+Open the [Killercoda CKNE course](https://killercoda.com/course/ckne), then Playgrounds and Introduction → Playground Two Nodes (Cilium). Use the existing disposable cluster, not an assessment scenario. No Kind, Docker or CNI replacement required. The full setup uses the existing Helm-managed release to enable Hubble, Gateway API and metrics.
 
 From its control-plane terminal:
 ```bash
@@ -16,15 +16,15 @@ kubectl get nodes
 kubectl -n kube-system get ds cilium
 git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
 cd ckne-practice-labs
-export CKNE_COURSE_CONTEXT="$(kubectl config current-context)"
+source environments/killercoda/cilium-full.sh --yes
 ./coursework/cilium/lab.sh start F01 --yes
 ./coursework/cilium/lab.sh F01
 ./coursework/cilium/lab.sh check F01
 ```
 
-If already cloned, use `cd ~/ckne-practice-labs && git pull --ff-only` instead of cloning again. Export the context variable again in each new terminal. Only set it on a disposable Cilium training cluster. The runner verifies the selected context and Cilium DaemonSet, creates its own labelled namespace, and refuses to delete unowned namespaces on existing clusters.
+If already cloned, use `cd ~/ckne-practice-labs && git pull --ff-only` instead of cloning again. Source the full setup again in each new terminal (it skips the Helm update when the required features are configured). Only set it on a disposable Cilium training cluster. The runner verifies the selected context and Cilium DaemonSet, creates its own labelled namespace, and refuses to delete unowned namespaces on existing clusters.
 
-F01 only asks you to identify the existing Cilium DaemonSet namespace; the shared fixture is created for later drills. The first basic exercises should work with a healthy Cilium cluster, but exact feature configuration varies by playground. Helm release checks, Kubernetes IPAM/node CIDRs, Hubble, Gateway API, metrics and L7 proxy labs may need a different preconfigured playground or additional adaptation. Do not reinstall or upgrade Cilium just to make a checker pass. External playground support is not yet live-tested.
+F01 only asks you to identify the existing Cilium DaemonSet namespace; the shared fixture is created for later drills. The first basic exercises should work with a healthy Cilium cluster, but exact feature configuration varies by playground. Helm release checks, Kubernetes IPAM/node CIDRs, Hubble, Gateway API, metrics and L7 proxy labs may need a different preconfigured playground or additional adaptation. The full profile preserves the installed chart version and existing values; it does not reinstall Cilium. The inspection-only cilium.sh profile is still available. External playground support is not yet live-tested.
 
 ### Option B: Dedicated Kind on a full disposable Ubuntu VM
 

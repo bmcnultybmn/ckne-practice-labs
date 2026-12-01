@@ -11,7 +11,8 @@ spec:
     matchLabels:
       app: web
   ingress:
-  - {}
+  - fromEntities:
+    - all
 YAML
 }
 evaluate(){

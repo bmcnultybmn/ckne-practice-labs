@@ -61,9 +61,29 @@ fixture(){
   done
 }
 drop_ns(){ owned; kubectl delete ns "$ns" --ignore-not-found --wait=true --timeout=120s; }
+feature_preflight(){
+  case "$1" in
+    F3[5-9]|F4[01]|E10|E11)
+      local p pods
+      pods=$(kubectl -n kube-system get pods -l k8s-app=cilium -o name) || die "Cannot list Cilium agents."
+      [[ -n $pods ]] || die "No Cilium agents."
+      while IFS= read -r p; do
+        kubectl -n kube-system exec "$p" -c cilium-agent -- hubble status >/dev/null || die "Hubble unavailable on $p. On disposable Killercoda, source environments/killercoda/cilium-full.sh --yes from repository root."
+      done <<<"$pods"
+      ;;
+    F4[2-6]|E1[2-5])
+      kubectl get gatewayclass cilium >/dev/null || die "GatewayClass cilium missing. On disposable Killercoda, source environments/killercoda/cilium-full.sh --yes from repository root."
+      kubectl wait --for=condition=Accepted gatewayclass/cilium --timeout=45s || die "GatewayClass cilium not accepted."
+      ;;
+    F47|E18)
+      [[ -n $(kubectl -n kube-system get cm cilium-config -o jsonpath='{.data.prometheus-serve-addr}') ]] || die "Agent metrics not configured. On disposable Killercoda, source environments/killercoda/cilium-full.sh --yes from repository root."
+      ;;
+  esac
+}
 start(){
   local id=$1 old oldmode
   ctx; valid "$id"; yes "${2:-}"; owned
+  feature_preflight "$id"
   source "labs/$id/spec.sh"
   old=$(current)
   if [[ $old == "$id" && ${3:-} != reset ]]; then echo "Already active: $id. Use reset to restart."; return; fi

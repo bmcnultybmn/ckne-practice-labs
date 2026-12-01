@@ -31,7 +31,8 @@ spec:
     matchLabels:
       app: web
   ingress:
-  - {} 
+  - fromEntities:
+    - all
   ingressDeny:
   - fromEndpoints:
     - matchLabels:

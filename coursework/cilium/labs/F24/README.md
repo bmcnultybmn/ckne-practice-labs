@@ -13,7 +13,7 @@ The fixture contains web, Service web and clients allowed/denied in ckne-course,
 
 ## Task
 
-Create NetworkPolicy web-access allowing role=allowed to web:80 only.
+Create an ingress NetworkPolicy named web-access selecting app=web pods and allowing TCP port 80 only from pods labelled role=allowed in the same namespace.
 
 ## Follow along
 
