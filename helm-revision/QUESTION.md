@@ -1,5 +1,9 @@
 # Helm prerequisites — 20 practical exercises
 
+## Step 0 — Launch the playground
+
+Open [Killercoda Kubernetes Playground](https://killercoda.com/playgrounds/scenario/kubernetes). Start the standard two-node Kubernetes environment. In the terminal run `kubectl get nodes` and `helm version`. If Helm is unavailable, install it using the [official Helm installation instructions](https://helm.sh/docs/intro/install/). Then run the setup below. Alternatively, if you have access to the CKNE course, select **Playground Helm** on [this course page](https://killercoda.com/course/ckne).
+
 **Goal:** manage existing Helm releases confidently before returning to Cilium. Work in order; these tasks are cumulative. Times exclude initial setup. Use Helm documentation freely. Do not edit Kubernetes resources directly unless instructed.
 
 ## Setup (once)
