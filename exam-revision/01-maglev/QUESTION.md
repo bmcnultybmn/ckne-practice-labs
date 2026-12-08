@@ -1,5 +1,9 @@
 # Exercise 01 — Cilium: Service-specific load balancing
 
+## Step 0 — Launch the playground
+
+Open the [Killercoda CKNE course](https://killercoda.com/course/ckne) and select **Playground One Node (Cilium)**. Verify `helm list -n kube-system` shows the Cilium release and `kubectl get nodes` shows a Ready node. Check the starting settings below before running setup. Course access may require a paid membership.
+
 **Time limit:** 12 minutes | **Total:** 10 marks
 
 ## Starting environment
