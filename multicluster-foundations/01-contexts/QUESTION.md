@@ -1,5 +1,7 @@
 # Lab 01 — Which cluster am I talking to?
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 01`.
+
 Two independent clusters are available. The lab has already selected contexts A and B in the shell variables `$A` and `$B`.
 
 1. Display the current context and all contexts. Identify the difference between the NAME, CLUSTER and AUTHINFO columns.

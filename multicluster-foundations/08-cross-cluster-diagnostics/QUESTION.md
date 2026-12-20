@@ -1,5 +1,7 @@
 # Lab 08 — API connectivity is not application connectivity
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 08`.
+
 Both clusters have `inventory` and `probe` in `ckne-mc-08`. B's Service is already a NodePort.
 
 1. Make a local request from A's probe to `inventory`.

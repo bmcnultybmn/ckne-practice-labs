@@ -1,5 +1,7 @@
 # Lab 05 — Troubleshoot only the broken cluster
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 05`.
+
 The app is healthy in A, but `inventory` requests fail in B. Both use namespace `ckne-mc-05` and have a probe.
 
 1. Establish which cluster is broken by making requests from each probe.

@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-source ./activate.sh >/dev/null
 action=${1:-}; id=${2:-}
-[[ $id =~ ^(0[1-9]|10)$ ]] || { echo "Usage: bash lab.sh setup|check|cleanup|path 01..10"; exit 1; }
+[[ $id =~ ^(0[1-9]|10)$ ]] || { echo "Usage: bash lab.sh setup|question|check|solution|cleanup|path 01..10"; exit 1; }
+# Question/solution reading does not require access to any cluster.
+case "$action" in
+  question|solution)
+    dirs=("$id"-*/)
+    [[ ${#dirs[@]} == 1 && -d ${dirs[0]} ]] || { echo "Missing or ambiguous question directory"; exit 1; }
+    if [[ $action == question ]]; then cat "${dirs[0]}QUESTION.md"; else cat "${dirs[0]}solution.md"; fi
+    exit 0 ;;
+esac
+source ./activate.sh >/dev/null
 ns="ckne-mc-$id"
 ans="$MC_STATE/answers/$id.txt"
 k() { local ctx=$1; shift; kubectl --kubeconfig "$KUBECONFIG" --context "$ctx" "$@"; }

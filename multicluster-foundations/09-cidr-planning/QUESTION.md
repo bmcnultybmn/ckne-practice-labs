@@ -1,5 +1,7 @@
 # Lab 09 — Address space and routes
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 09`.
+
 No application changes are required.
 
 1. Inspect nodes and record each cluster's assigned node Pod CIDRs as comma-separated strings sorted lexically (if the CNI does not populate spec.podCIDR, record the empty values as returned).

@@ -1,5 +1,7 @@
 # Lab 03 — Same namespace, different resources
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 03`.
+
 Namespace `ckne-mc-03` exists in both clusters. Only cluster A has `inventory` and ConfigMap `site`.
 
 1. Discover resources in each cluster.

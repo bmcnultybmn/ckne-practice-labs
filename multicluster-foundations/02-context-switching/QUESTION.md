@@ -1,5 +1,7 @@
 # Lab 02 — Scale the correct cluster
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 02`.
+
 Both clusters have a Deployment named `inventory` in namespace `ckne-mc-02`, initially at one replica.
 
 1. Make context A current.

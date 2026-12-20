@@ -1,5 +1,7 @@
 # Lab 04 — Same Service name, different backend
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 04`.
+
 Both clusters have a Service `inventory` and Pod `probe` in `ckne-mc-04`. The two inventory instances produce different HTTP response bodies.
 
 1. From each probe, resolve `inventory` with nslookup and call `http://inventory`.

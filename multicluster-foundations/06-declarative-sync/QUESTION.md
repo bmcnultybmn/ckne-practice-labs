@@ -1,5 +1,7 @@
 # Lab 06 — Synchronise desired state
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 06`.
+
 Both clusters have a ConfigMap `settings` in `ckne-mc-06`, but values differ.
 
 1. Inspect both existing ConfigMaps.

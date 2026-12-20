@@ -1,5 +1,7 @@
 # Lab 07 — Expose only one cluster
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 07`.
+
 Both clusters have an internal inventory Service in namespace `ckne-mc-07`.
 
 1. Convert only B's Service into a NodePort. Let Kubernetes allocate the port.

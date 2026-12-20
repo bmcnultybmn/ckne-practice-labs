@@ -1,39 +1,86 @@
 # Multi-cluster Kubernetes foundations (10 hands-on labs)
 
-Start here if kubeconfig, contexts, and cross-cluster troubleshooting are unfamiliar. These original labs use ordinary Kubernetes, **not Cilium Cluster Mesh**. You build the mental model first, then move to mesh.
+Start here if kubeconfig, contexts, and cross-cluster troubleshooting are unfamiliar. These original labs use ordinary Kubernetes operations, **not Cilium Cluster Mesh** (the recommended environment already has Cilium installed). You build the mental model first, then move to mesh.
 
-## Setup once
+## START HERE — Killercoda (recommended)
 
-You need a Linux Docker host with `docker`, `kind`, `kubectl`, and `curl`, enough disk/memory for two small single-node Kind clusters, and access to pull container images. A disposable VM with roughly 4 vCPU and 8 GB RAM is a reasonable starting point, not a guarantee. Don't run these on production clusters. This lightweight pair does not install Cilium.
+**Environment:** [Killercoda CKNE course](https://killercoda.com/course/ckne) → **Playgrounds and Introduction → Playground ClusterMesh**. This is the two-cluster Cilium playground, not Playground Two Nodes (which is one cluster with two nodes). Use a fresh disposable session with course access. The two Kubernetes API servers already exist; there is no need to install Docker, Kind, Kubernetes or Cilium. Do not follow the playground's mesh connection exercise yet: the foundational labs require independent clusters and will create only their own namespaces, ordinary Deployments, Services and probes.
 
-From your lab host:
+### 1. Download, initialise, and display lab 01
+
+Paste the whole block into the playground's main terminal:
 
 ```bash
+REPO="$HOME/ckne-practice-labs"
+if [ -d "$REPO/.git" ]; then
+  git -C "$REPO" pull --ff-only
+else
+  git clone https://github.com/bmcnultybmn/ckne-practice-labs.git "$REPO"
+fi &&
+cd "$REPO/multicluster-foundations" &&
+bash setup-killercoda.sh --yes &&
+source ./activate.sh &&
+bash lab.sh setup 01 &&
+bash lab.sh question 01
+```
+
+The setup detects the two contexts (the actual names from `kubectl config get-contexts`), verifies access and distinct cluster identities, and creates a private training kubeconfig. It sets shell variables `A` and `B` to the two context names, without assuming that they are called cluster1 or cluster2. No mesh is enabled or connected by this setup. Stop and read the diagnostic if it says BLOCKED; don't try to install Kind in this playground.
+
+### 2. Check your answer, then start the next lab
+
+```bash
+bash lab.sh check 01
+bash lab.sh cleanup 01 --yes
+bash lab.sh setup 02
+bash lab.sh question 02
+```
+
+Repeat with IDs 03–10. To see the solution for a lab only after attempting it: `bash lab.sh solution 02`.
+
+### 3. If both clusters are not visible in the terminal
+
+```bash
+kubectl config get-contexts
+```
+
+If there are more than two contexts, explicitly choose the two training context **NAME** values:
+
+```bash
+bash setup-killercoda.sh --yes "actual-context-A" "actual-context-B"
+source ./activate.sh
+```
+
+If there is only one context, use the playground's own instructions to locate the other kubeconfig or obtain both contexts in one terminal. Do not assume a node name, cluster entry or second terminal is a context. The setup stops rather than guessing, merging unrelated credentials or creating a second cluster. If both clusters are reachable but have overlapping kubeconfig entry names, resolve the conflicting entries before adoption. If the playground's underlying network blocks a NodePort test, see lab 07's solution and report the restriction; lab 08 explicitly accommodates differing cross-cluster reachability.
+
+### Alternative — local disposable Ubuntu VM
+
+Use this only if you cannot access the two-cluster playground. Start with a Linux VM (roughly 4 vCPU, 8 GB RAM, enough disk and image pull access). Root access and a working Docker daemon with privileged container support are required; these estimates do not guarantee readiness. A one-cluster Kubernetes playground is **not** sufficient. The repo's existing Ubuntu installer installs Docker, Kind, kubectl and some additional CLI tools, but does not install a CNI into the clusters. The foundation bootstrap creates two one-node Kubernetes clusters using default Kind networking, without Cilium.
+
+On the fresh disposable Ubuntu VM:
+
+```bash
+sudo -i
+apt-get update
+apt-get install -y git
 git clone https://github.com/bmcnultybmn/ckne-practice-labs.git
-cd ckne-practice-labs/multicluster-foundations
+cd ckne-practice-labs
+bash environments/install-ubuntu.sh
+cd multicluster-foundations
 bash bootstrap.sh kind --yes
 source ./activate.sh
-kubectl config get-contexts
+bash lab.sh setup 01
+bash lab.sh question 01
 ```
 
-If you already cloned the repo, run `git pull --ff-only` from its root instead. If you already have two **disposable** Kubernetes clusters, you can reuse them instead of Kind:
+The two Kind clusters are named `ckne-found-east` and `ckne-found-west`. For another existing pair of disposable clusters use `bash setup-killercoda.sh --yes` after confirming the context list, or explicitly select both contexts. [Kind installation guide](https://kind.sigs.k8s.io/docs/user/quick-start/) · [Kubeconfig documentation](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/).
 
-```bash
-kubectl config get-contexts
-# Substitute the actual values in the NAME column:
-bash bootstrap.sh adopt "actual-context-A" "actual-context-B" --yes
-source ./activate.sh
-```
-
-The optional adopt mode requires admin access to both clusters, connectivity from your host, and working DNS/image pulls on the clusters. NodePort and cross-cluster reachability can vary by networking environment. The labs do not require or configure a mesh. Existing contexts with conflicting cluster/user entry names may require renaming or using the fresh Kind setup. Details: [Kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/) and [kubeconfig documentation](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/).
-
-Both modes use a separate kubeconfig stored at `$HOME/.cache/ckne-multicluster` (or absolute path `$MC_STATE`); the original config is not modified. Keep that state private; it contains credentials. Each lab uses one disposable namespace named `ckne-mc-NN` on each cluster. Use a separate shell for these labs; exiting that shell restores your original shell environment.
+Both approaches use a separate kubeconfig stored at `$HOME/.cache/ckne-multicluster` (or absolute path `$MC_STATE`); the original config is not modified. Keep that state private; it contains training credentials. Each lab uses one disposable namespace named `ckne-mc-NN` on each cluster. Use a separate shell for these labs; exiting that shell restores your original shell environment. Killercoda sessions are ephemeral; rerun the download and setup recipe in a fresh session.
 
 ## How to practise
 
 ```bash
 bash lab.sh setup 01
-cat 01-contexts/QUESTION.md
+bash lab.sh question 01
 # Solve the question using kubectl. Avoid looking at solution.md first.
 bash lab.sh check 01
 bash lab.sh cleanup 01 --yes

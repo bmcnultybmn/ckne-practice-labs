@@ -1,5 +1,7 @@
 # Lab 10 — Simulate a multi-cluster outage
 
+**Environment:** [Killercoda CKNE → Playground ClusterMesh](https://killercoda.com/course/ckne). Use the [one-time setup instructions](../README.md#start-here--killercoda-recommended) first; then run `bash lab.sh setup 10`.
+
 A is the primary cluster, B is the backup. Both independently serve `inventory` in `ckne-mc-10`. No shared discovery or failover controller is installed.
 
 1. Verify the responses from both probes.
