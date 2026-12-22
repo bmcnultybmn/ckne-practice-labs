@@ -11,7 +11,11 @@ Original learning exercises. Difficulty and time limits are estimates, not offic
 | [05](05/QUESTION.md) | Simulator-style | Repair a broken policy and inspect BPF | 18 min |
 | [06](06/QUESTION.md) | Simulator-style | Two namespaces, multiple selectors, two gateways | 22 min |
 
-## One environment for all six
+## KillerCoda playground (preferred for CKNE)
+
+Open [KillerCoda CKNE](https://killercoda.com/course/ckne) and select **Playground Cilium Egress Gateway**. This is the existing two-node environment; do not install Kind in it. The standalone setup below is a separate alternative. The [KillerCoda adapter](killercoda.py) is present but has not been live-tested; the numbered standalone setup scripts are not intended for this playground.
+
+## Standalone Kind environment for all six
 
 Open the [KodeKloud Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu) or a disposable Ubuntu VM. Use the existing repository's [Cilium profile](../../environments/README.md#3-cilium--main-networking-environment--cilium). This creates a dedicated three-node Kind cluster (one control plane, two workers). Do **not** run this on a work cluster or on an existing managed Kubernetes playground. Docker, Python 3, kubectl, eBPF and working image downloads are required. If KodeKloud blocks BPFFS or privileged Kind nodes, use a full Ubuntu VM; do not bypass provider restrictions.
 
