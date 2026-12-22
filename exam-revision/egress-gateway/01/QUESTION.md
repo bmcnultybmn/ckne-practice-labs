@@ -14,7 +14,16 @@ Wait for READY. Setup displays the question and real addresses; `environment.jso
 
 ## Question — KillerCoda
 
-Create ckne-egress-revision-main for app=exporter in ckne-egress-revision only. Send target A (/32) through node01, match the node hostname, and use interface legacy0 (no explicit egressIP). Target B and other controlplane pods must remain unable to reach the legacy network.
+After setup, open `cat QUESTION.md` in the lab directory for the question with your session’s actual IP addresses. The `environment.json` file identifies **Target A** as `target_a` and **Target B** as `target_b`; both are external HTTP servers on the legacy network. The addresses are allocated at setup, not fixed across sessions.
+
+Create a `CiliumEgressGatewayPolicy` named `ckne-egress-revision-main`.
+
+- Select only pods with `app=exporter` in `ckne-egress-revision`.
+- Send traffic to Target A (`target_a` plus `/32`) via `node01`, selecting the node by hostname.
+- Use the `legacy0` interface, not an explicit `egressIP`.
+- Target B (`target_b`) and unrelated pods must remain unreachable from the controlplane.
+
+Expected: `client` reaches Target A, but not Target B; `bystander` cannot reach Target A.
 
 ## Verify and finish
 

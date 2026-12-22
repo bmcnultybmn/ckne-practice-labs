@@ -184,7 +184,7 @@ def observe(s, ns, podname, index, expect, attempts=8):
 
 
 QUESTIONS = {
-1: ('Basic policy', 8, 'Create ckne-egress-revision-main for app=exporter in ckne-egress-revision only. Send target A (/32) through node01, match the node hostname, and use interface legacy0 (no explicit egressIP). Target B and other controlplane pods must remain unable to reach the legacy network.'),
+1: ('Basic policy', 8, 'Create a CiliumEgressGatewayPolicy named ckne-egress-revision-main. It must select only pods labelled app=exporter in namespace ckne-egress-revision. Route traffic to Target A only (its IP as a /32) through node01. Select the gateway using its hostname label and interface legacy0; do not specify egressIP. Do not route Target B or unrelated pods through the gateway.'),
 2: ('Explicit secondary address', 10, 'Create ckne-egress-revision-main for app=exporter in ckne-egress-revision only. Send target A (/32) through node01, explicitly selecting the secondary IP already assigned to legacy0. Do not edit node interfaces. Verify the source address; target B and other controlplane pods remain unreachable.'),
 3: ('Enable and configure', 15, 'Egress Gateway was disabled by setup. Enable it in kube-system/cilium-config and restart the agent and operator; configure ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route 0.0.0.0/0 through node01 using the provided secondary IP EXCEPT the actual Pod and Service CIDRs. Save both agents\' BPF maps to evidence.txt. A and B must work with that source; internal HTTP/DNS stay healthy.'),
 4: ('Destination exception', 12, 'Create ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route the entire legacy network 172.31.0.0/24 via node01 interface legacy0 except target B (/32). Do not narrow the destination to target A. A must work; B and unselected controlplane pods must remain unreachable.'),
@@ -193,18 +193,67 @@ QUESTIONS = {
 }
 
 
-def question_md(q):
+def question_md(q, s):
     title, minutes, task = QUESTIONS[q]
-    return f'# Egress Gateway {q:02d} — {title}\n\n**{minutes} minutes | 8 practice marks**\n\nPlayground: KillerCoda CKNE — Cilium Egress Gateway.\n\nRead environment.json for discovered node labels, target IPs, bridge IP, and secondary IP.\n\n{task}\n\nUse kubectl for the work. Run `bash check.sh` when finished. To collect BPF evidence, run `bash maps.sh > evidence.txt`. Solutions: `bash solution.sh` only after attempting. Cleanup: `bash cleanup.sh --yes`.\n'
+    target_a, target_b = s['targets']
+    lines = [
+        f'# Egress Gateway {q:02d} — {title}',
+        f'**{minutes} minutes | 8 practice marks**',
+        '## Environment (actual values for this session)',
+        f'- Target A: {target_a} — HTTP server A, http://{target_a}/',
+        f'- Target B: {target_b} — HTTP server B, http://{target_b}/',
+        f'- Client: {NS}/client (app=exporter), on {s["source"]}',
+        f'- Gateway node: {s["gateway"]} (hostname label: {s["gateway_host"]})',
+        f'- Gateway interface: {DEVICE}, primary IP: {s["bridge_ip"]}',
+    ]
+    if s.get('secondary'):
+        lines.append(f'- Gateway secondary IP: {s["secondary"]}')
+    if q == 3:
+        lines.extend([f'- Pod CIDR: {s["pod_cidr"]}', f'- Service CIDR: {s["service_cidr"]}'])
+    task = re.sub(r'\btarget A\b', f'Target A ({target_a})', task, flags=re.IGNORECASE)
+    task = re.sub(r'\btarget B\b', f'Target B ({target_b})', task, flags=re.IGNORECASE)
+    lines.extend(['', '## Your task', '', task, ''])
+    if q == 1:
+        lines.extend([
+            '## Expected results',
+            f'- Client to http://{target_a}/: succeeds via the gateway.',
+            f'- Client to http://{target_b}/: fails (no egress gateway for this destination).',
+            f'- Unrelated pod to http://{target_a}/: fails.',
+            '',
+        ])
+    lines.extend(['Run bash check.sh after completing the task.',
+                  'Solutions: bash solution.sh only after attempting.',
+                  'Cleanup: bash cleanup.sh --yes.'])
+    return '\n\n'.join(lines[:3]) + '\n' + '\n'.join(lines[3:]) + '\n'
+
+
+def write_question(q, s):
+    d = HERE / f'{q:02d}'
+    d.mkdir(exist_ok=True)
+    (d/'QUESTION.md').write_text(question_md(q, s))
+    env = {
+        'target_a': s['targets'][0],
+        'target_b': s['targets'][1],
+        'client_namespace': NS,
+        'client_pod': 'client',
+        'client_label': 'app=exporter',
+        'client_node': s['source'],
+        'gateway_node': s['gateway'],
+        'gateway_hostname_label': s['gateway_host'],
+        'gateway_interface': DEVICE,
+        'gateway_primary_ip': s['bridge_ip'],
+        'gateway_secondary_ip': s.get('secondary'),
+        'legacy_cidr': str(LEGACY),
+        'pod_cidr': s.get('pod_cidr'),
+        'service_cidr': s.get('service_cidr'),
+        'other_namespace': OTHER,
+    }
+    (d/'environment.json').write_text(json.dumps(env,indent=2)+'\n')
+    return d
 
 
 def make_files(q, s):
-    d = HERE / f'{q:02d}'
-    d.mkdir(exist_ok=True)
-    (d/'QUESTION.md').write_text(question_md(q))
-    env = {key:s.get(key) for key in ('source','gateway','gateway_host','bridge_ip','secondary','targets','pod_cidr','service_cidr')}
-    env.update(namespace=NS,other_namespace=OTHER,legacy_cidr=str(LEGACY),interface=DEVICE)
-    (d/'environment.json').write_text(json.dumps(env,indent=2)+'\n')
+    d = write_question(q, s)
     for action in ('check','cleanup','maps','solution'):
         (d/f'{action}.sh').write_text(f'#!/usr/bin/env bash\nset -euo pipefail\ncd "$(dirname "${{BASH_SOURCE[0]}}")"\nexec python3 ../killercoda.py {action} {q} "$@"\n')
     if q == 3:
@@ -226,7 +275,7 @@ spec:
         ___: ___
     egressIP: ___
 ''')
-    print(question_md(q)); print(json.dumps(env,indent=2))
+    print(question_md(q, s))
     print(f'READY. Work in {d}.')
 
 
@@ -370,7 +419,7 @@ def cleanup(s):
 def main():
     global CONTEXT
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['setup','check','cleanup','maps','solution']);p.add_argument('question',type=int,choices=range(1,7));p.add_argument('--yes',action='store_true'); a=p.parse_args()
+    p.add_argument('action',choices=['setup','check','cleanup','maps','solution','question']);p.add_argument('question',type=int,choices=range(1,7));p.add_argument('--yes',action='store_true'); a=p.parse_args()
     if a.action in ('setup','cleanup') and not a.yes:p.error('--yes confirms you are in the disposable dedicated KillerCoda playground')
     try:
         CONTEXT=run(['kubectl','config','current-context'])
@@ -378,6 +427,9 @@ def main():
         else:
             s=state()
             if s['question']!=a.question:raise RuntimeError('Wrong question number for active lab.')
+            if a.action=='question':
+                write_question(a.question, s)
+                print(question_md(a.question, s))
             if a.action=='check':return check(a.question,s)
             if a.action=='cleanup':cleanup(s)
             if a.action=='maps':print(maps(s))

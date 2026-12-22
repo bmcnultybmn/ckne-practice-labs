@@ -14,6 +14,8 @@ Wait for READY. Setup displays the question and real addresses; `environment.jso
 
 ## Question — KillerCoda
 
+After setup, open `cat QUESTION.md` in the lab directory for the question with your session’s actual IP addresses. The `environment.json` file identifies **Target A** as `target_a` and **Target B** as `target_b`; both are external HTTP servers on the legacy network. The addresses are allocated at setup, not fixed across sessions.
+
 Create two policies. ckne-egress-revision-main selects exporter AND reporter in ckne-egress-revision (two separate pod selectors) for target A (/32) via node01, using the secondary IP. ckne-egress-revision-other selects only exporter in ckne-egress-revision-other for target B (/32) via node01, using the bridge primary IP explicitly. Cross-target and unrelated controlplane traffic remains unreachable. Save both BPF maps to evidence.txt. The original Kind lab remains the two-physical-gateway exercise.
 
 ## Verify and finish

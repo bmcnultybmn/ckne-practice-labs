@@ -14,6 +14,8 @@ Wait for READY. Setup displays the question and real addresses; `environment.jso
 
 ## Question — KillerCoda
 
+After setup, open `cat QUESTION.md` in the lab directory for the question with your session’s actual IP addresses. The `environment.json` file identifies **Target A** as `target_a` and **Target B** as `target_b`; both are external HTTP servers on the legacy network. The addresses are allocated at setup, not fixed across sessions.
+
 The existing ckne-egress-revision-main policy is broken. Find and fix the selector and gateway while preserving the name. Only app=exporter in ckne-egress-revision should reach target A (/32) via node01 using the secondary IP. Target B and unrelated pods must remain unreachable. Save BPF maps to evidence.txt. Do not modify interfaces or redeploy Cilium.
 
 ## Verify and finish

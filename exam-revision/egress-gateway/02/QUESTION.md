@@ -14,6 +14,8 @@ Wait for READY. Setup displays the question and real addresses; `environment.jso
 
 ## Question — KillerCoda
 
+After setup, open `cat QUESTION.md` in the lab directory for the question with your session’s actual IP addresses. The `environment.json` file identifies **Target A** as `target_a` and **Target B** as `target_b`; both are external HTTP servers on the legacy network. The addresses are allocated at setup, not fixed across sessions.
+
 Create ckne-egress-revision-main for app=exporter in ckne-egress-revision only. Send target A (/32) through node01, explicitly selecting the secondary IP already assigned to legacy0. Do not edit node interfaces. Verify the source address; target B and other controlplane pods remain unreachable.
 
 ## Verify and finish

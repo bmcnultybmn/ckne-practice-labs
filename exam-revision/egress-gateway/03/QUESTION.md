@@ -14,6 +14,8 @@ Wait for READY. Setup displays the question and real addresses; `environment.jso
 
 ## Question — KillerCoda
 
+After setup, open `cat QUESTION.md` in the lab directory for the question with your session’s actual IP addresses. The `environment.json` file identifies **Target A** as `target_a` and **Target B** as `target_b`; both are external HTTP servers on the legacy network. The addresses are allocated at setup, not fixed across sessions.
+
 Egress Gateway was disabled by setup. Enable it in kube-system/cilium-config and restart the agent and operator; configure ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route 0.0.0.0/0 through node01 using the provided secondary IP EXCEPT the actual Pod and Service CIDRs. Save both agents' BPF maps to evidence.txt. A and B must work with that source; internal HTTP/DNS stay healthy.
 
 ## Verify and finish
