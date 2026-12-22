@@ -82,13 +82,13 @@ def legacy_network():
     if not ids:
         raise RuntimeError('No Docker networks on node01.')
     networks = json.loads(remote('docker', 'network', 'inspect', *ids))
-    matches = [n for n in networks if any(c.get('Subnet') == str(LEGACY) for c in n['IPAM']['Config'])]
+    matches = [n for n in networks if any(c.get('Subnet') == str(LEGACY) for c in ((n.get('IPAM') or {}).get('Config') or []))]
     if len(matches) != 1:
         raise RuntimeError('Expected exactly one provider legacy Docker network 172.31.0.0/24.')
     n = matches[0]
-    if n.get('Options', {}).get('com.docker.network.bridge.name') != DEVICE:
+    if (n.get('Options') or {}).get('com.docker.network.bridge.name') != DEVICE:
         raise RuntimeError('Provider legacy network does not use bridge legacy0.')
-    if not any(x.get('IPv4Address', '').split('/')[0] == PROVIDER_API for x in n.get('Containers', {}).values()):
+    if not any(x.get('IPv4Address', '').split('/')[0] == PROVIDER_API for x in (n.get('Containers') or {}).values()):
         raise RuntimeError('Provider legacy-api 172.31.0.2 is missing; start the dedicated playground.')
     return n
 
@@ -100,8 +100,8 @@ def bridge_ips():
 
 def choose_secondary(net, ips):
     used = {ipaddress.IPv4Address(x) for x in ips}
-    used.update(ipaddress.IPv4Interface(c['IPv4Address']).ip for c in net.get('Containers', {}).values() if c.get('IPv4Address'))
-    used.update(ipaddress.IPv4Address(c['Gateway']) for c in net['IPAM']['Config'] if c.get('Gateway'))
+    used.update(ipaddress.IPv4Interface(c['IPv4Address']).ip for c in (net.get('Containers') or {}).values() if c.get('IPv4Address'))
+    used.update(ipaddress.IPv4Address(c['Gateway']) for c in ((net.get('IPAM') or {}).get('Config') or []) if c.get('Gateway'))
     for candidate in reversed(list(LEGACY.hosts())):
         if candidate not in used:
             return str(candidate)
