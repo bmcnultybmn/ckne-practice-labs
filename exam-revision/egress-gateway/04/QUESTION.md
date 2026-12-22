@@ -1,8 +1,38 @@
-# Egress Gateway 4/6 — Exam-level — Destination exception
+# Egress Gateway 4/6 — Destination exception
 
-**12 minutes | 8 marks**
+**12 minutes | 8 practice marks**
 
-Run `bash setup.sh --yes` in this directory first. Read `environment.json` for actual addresses and node names.
+## Setup — KillerCoda (recommended)
+
+Open [KillerCoda CKNE](https://killercoda.com/course/ckne) → **Playground Cilium Egress Gateway**. Wait for the preinstalled environment to finish loading. Use a fresh, disposable playground. Paste this **single command** into the controlplane terminal:
+
+```bash
+mkdir -p "$HOME/ckne-egress-killercoda" && cd "$HOME/ckne-egress-killercoda" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/egress-gateway/killercoda.py' -o killercoda.py && python3 killercoda.py setup 4 --yes && cd 04
+```
+
+Wait for READY. Setup displays the question and real addresses; `environment.json` is in the current directory. No Kind installation is needed. The adapter checks the environment and requires SSH access to node01 and working image downloads. If it says BLOCKED, stop and inspect the message. Live playground compatibility has not yet been tested.
+
+## Question — KillerCoda
+
+Create ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route the entire legacy network 172.31.0.0/24 via node01 interface legacy0 except target B (/32). Do not narrow the destination to target A. A must work; B and unselected controlplane pods must remain unreachable.
+
+## Verify and finish
+
+```bash
+bash check.sh
+```
+
+Reference answer (only after attempting): `bash solution.sh`. Cleanup before another exercise: `bash cleanup.sh --yes`.
+
+## Alternative setup — KodeKloud / standalone VM
+
+Open [KodeKloud Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu) as a root user in a fresh session (or use a disposable full Ubuntu VM). This version builds its own Kind cluster. KodeKloud has previously blocked BPF mounts; if that happens, use KillerCoda instead. Do not run this command inside KillerCoda or on an existing Kubernetes cluster.
+
+```bash
+cd "$HOME" && git clone https://github.com/bmcnultybmn/ckne-practice-labs.git && cd ckne-practice-labs && bash environments/install-ubuntu.sh && bash lab.sh env cilium --yes && cd exam-revision/egress-gateway/04 && bash setup.sh --yes && cat environment.json
+```
+
+### Original standalone question
 
 A vendor network is represented by the real Docker bridge CIDR from environment.json. Both external services A and B live inside it.
 

@@ -206,7 +206,7 @@ def make_files(q, s):
     env.update(namespace=NS,other_namespace=OTHER,legacy_cidr=str(LEGACY),interface=DEVICE)
     (d/'environment.json').write_text(json.dumps(env,indent=2)+'\n')
     for action in ('check','cleanup','maps','solution'):
-        (d/f'{action}.sh').write_text(f'#!/usr/bin/env bash\nset -euo pipefail\ncd "$(dirname "${{BASH_SOURCE[0]}}")"\nexec python3 ../lab.py {action} {q} "$@"\n')
+        (d/f'{action}.sh').write_text(f'#!/usr/bin/env bash\nset -euo pipefail\ncd "$(dirname "${{BASH_SOURCE[0]}}")"\nexec python3 ../killercoda.py {action} {q} "$@"\n')
     if q == 3:
         (d/'policy-template.yaml').write_text('''apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
@@ -387,7 +387,7 @@ def main():
         return 0
     except (RuntimeError,ValueError,KeyError,StopIteration,OSError,subprocess.TimeoutExpired) as e:
         print('BLOCKED:',e,file=sys.stderr)
-        if STATE.exists(): print('Partial state retained; run python3 lab.py cleanup with the active question number and --yes in the same disposable playground.',file=sys.stderr)
+        if STATE.exists(): print('Partial state retained; run python3 killercoda.py cleanup with the active question number and --yes in the same disposable playground.',file=sys.stderr)
         return 2
 
 

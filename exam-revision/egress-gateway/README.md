@@ -9,11 +9,17 @@ Original learning exercises. Difficulty and time limits are estimates, not offic
 | [03](03/QUESTION.md) | Exam-style | Enable feature, exclude Pod/Service CIDRs, verify | 15 min |
 | [04](04/QUESTION.md) | Exam-style | CIDR exception, scope and default IP | 12 min |
 | [05](05/QUESTION.md) | Simulator-style | Repair a broken policy and inspect BPF | 18 min |
-| [06](06/QUESTION.md) | Simulator-style | Two namespaces, multiple selectors, two gateways | 22 min |
+| [06](06/QUESTION.md) | Simulator-style | Two namespaces and policies (two physical gateways in Kind only) | 22 min |
 
 ## KillerCoda playground (preferred for CKNE)
 
-Open [KillerCoda CKNE](https://killercoda.com/course/ckne) and select **Playground Cilium Egress Gateway**. This is the existing two-node environment; do not install Kind in it. The standalone setup below is a separate alternative. The [KillerCoda adapter](killercoda.py) is present but has not been live-tested; the numbered standalone setup scripts are not intended for this playground.
+Open [KillerCoda CKNE](https://killercoda.com/course/ckne) and select **Playground Cilium Egress Gateway**. This is the existing two-node environment; do not install Kind in it. The standalone setup below is a separate alternative. Every numbered QUESTION.md page now contains the exact playground link, one paste-ready command for that question, its KillerCoda-specific requirements, checker and cleanup. For example, start lab 01 with:
+
+```bash
+mkdir -p "$HOME/ckne-egress-killercoda" && cd "$HOME/ckne-egress-killercoda" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/egress-gateway/killercoda.py' -o killercoda.py && python3 killercoda.py setup 1 --yes && cd 01
+```
+
+The [KillerCoda adapter](killercoda.py) has not been live-tested. Its generated check/cleanup scripts use the adapter. Use a fresh disposable playground, and clean up before changing question numbers. The numbered standalone setup scripts are only for Kind.
 
 ## Standalone Kind environment for all six
 
@@ -33,7 +39,7 @@ cat QUESTION.md
 
 Already cloned? Use `git pull --ff-only` from the repository root instead of cloning again. Already running the dedicated Cilium Kind environment? Skip the installer and environment bootstrap. Do not have another lab's egress policy active.
 
-## Run and repeat
+## Run and repeat — standalone Kind only
 
 From the chosen numbered directory:
 

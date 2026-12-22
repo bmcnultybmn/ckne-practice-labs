@@ -1,8 +1,39 @@
-# Egress Gateway 6/6 — Simulator-style — Two independent gateways
+# Egress Gateway 6/6 — Independent policies on one gateway
 
-**22 minutes | 8 marks**
+**22 minutes | 8 practice marks**
 
-Run `bash setup.sh --yes` in this directory first. Read `environment.json` for actual addresses and node names.
+## Setup — KillerCoda (recommended)
+
+Open [KillerCoda CKNE](https://killercoda.com/course/ckne) → **Playground Cilium Egress Gateway**. Wait for the preinstalled environment to finish loading. Use a fresh, disposable playground. Paste this **single command** into the controlplane terminal:
+
+```bash
+mkdir -p "$HOME/ckne-egress-killercoda" && cd "$HOME/ckne-egress-killercoda" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/egress-gateway/killercoda.py' -o killercoda.py && python3 killercoda.py setup 6 --yes && cd 06
+```
+
+Wait for READY. Setup displays the question and real addresses; `environment.json` is in the current directory. No Kind installation is needed. The adapter checks the environment and requires SSH access to node01 and working image downloads. If it says BLOCKED, stop and inspect the message. Live playground compatibility has not yet been tested.
+
+## Question — KillerCoda
+
+Create two policies. ckne-egress-revision-main selects exporter AND reporter in ckne-egress-revision (two separate pod selectors) for target A (/32) via node01, using the secondary IP. ckne-egress-revision-other selects only exporter in ckne-egress-revision-other for target B (/32) via node01, using the bridge primary IP explicitly. Cross-target and unrelated controlplane traffic remains unreachable. Save both BPF maps to evidence.txt. The original Kind lab remains the two-physical-gateway exercise.
+
+## Verify and finish
+
+```bash
+bash maps.sh > evidence.txt
+bash check.sh
+```
+
+Reference answer (only after attempting): `bash solution.sh`. Cleanup before another exercise: `bash cleanup.sh --yes`.
+
+## Alternative setup — KodeKloud / standalone VM
+
+Open [KodeKloud Ubuntu playground](https://kodekloud.com/playgrounds/playground-ubuntu) as a root user in a fresh session (or use a disposable full Ubuntu VM). This version builds its own Kind cluster. KodeKloud has previously blocked BPF mounts; if that happens, use KillerCoda instead. Do not run this command inside KillerCoda or on an existing Kubernetes cluster.
+
+```bash
+cd "$HOME" && git clone https://github.com/bmcnultybmn/ckne-practice-labs.git && cd ckne-practice-labs && bash environments/install-ubuntu.sh && bash lab.sh env cilium --yes && cd exam-revision/egress-gateway/06 && bash setup.sh --yes && cat environment.json
+```
+
+### Original standalone question
 
 Two teams share one cluster. Both namespaces have an exporter labelled `app=exporter`. The primary namespace also contains a reporter and an unrelated workload. The secondary namespace's exporter is scheduled on the designated gateway worker.
 

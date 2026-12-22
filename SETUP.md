@@ -2,6 +2,8 @@
 
 **Killercoda users:** see the [separate Killercoda environment setup files](environments/killercoda/README.md) for preconfigured playgrounds. Do not run the Ubuntu/Kind bootstrap on an existing Killercoda cluster.
 
+For supplemental Egress Gateway exercises 01–06, see the [six dedicated question pages and one-command setups](exam-revision/egress-gateway/README.md).
+
 ## 1. Choose the playground
 
 | Code | KodeKloud playground | Exercises | What to do |
