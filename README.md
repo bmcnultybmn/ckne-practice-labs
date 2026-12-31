@@ -10,6 +10,10 @@
 
 **[50 guided labs + 20 exam-style challenges](coursework/cilium/README.md).** This is the main progressive Cilium learning path. Use the existing Cilium environment and work through F01–F50 before E01–E20. The older beginner mini-labs below are retained as a prototype.
 
+## Targeted exam revision
+
+[Maglev — four progressive exercises](exam-revision/maglev/README.md): one easy lab and three exam-style labs, with one-command KillerCoda setup and separate solutions.
+
 ## DNS troubleshooting coursework
 
 **[12 progressive DNS labs](coursework/dns/README.md).** Start with resolver inspection, then Service DNS, CoreDNS, headless Services, network policy and multi-fault exam-style recovery. Reuse the standard Kubernetes playground.
