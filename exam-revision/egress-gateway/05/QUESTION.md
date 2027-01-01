@@ -18,6 +18,15 @@ After setup, open `cat QUESTION.md` in the lab directory for the question with y
 
 The existing ckne-egress-revision-main policy is broken. Find and fix the selector and gateway while preserving the name. Only app=exporter in ckne-egress-revision should reach target A (/32) via node01 using the secondary IP. Target B and unrelated pods must remain unreachable. Save BPF maps to evidence.txt. Do not modify interfaces or redeploy Cilium.
 
+## Documentation — exam-style references
+
+- [Selecting source pods](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Troubleshooting Egress Gateway](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#troubleshooting)
+- [Cilium BPF egress map command](https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
