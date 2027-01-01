@@ -18,6 +18,15 @@ After setup, open `cat QUESTION.md` in the lab directory for the question with y
 
 Egress Gateway was disabled by setup. Enable it in kube-system/cilium-config and restart the agent and operator; configure ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route 0.0.0.0/0 through node01 using the provided secondary IP EXCEPT the actual Pod and Service CIDRs. Save both agents' BPF maps to evidence.txt. A and B must work with that source; internal HTTP/DNS stay healthy.
 
+## Documentation — exam-style references
+
+- [Enable Egress Gateway and prerequisites](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#enable-egress-gateway)
+- [Selecting the destination](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Cilium BPF egress map command](https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
