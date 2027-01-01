@@ -25,6 +25,15 @@ Create a `CiliumEgressGatewayPolicy` named `ckne-egress-revision-main`.
 
 Expected: `client` reaches Target A, but not Target B; `bystander` cannot reach Target A.
 
+## Documentation — exam-style references
+
+- [Selecting source pods](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods)
+- [Selecting the destination](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Example Egress Gateway policy](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#example-policy)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
