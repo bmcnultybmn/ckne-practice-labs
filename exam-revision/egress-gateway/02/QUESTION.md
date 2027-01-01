@@ -18,6 +18,15 @@ After setup, open `cat QUESTION.md` in the lab directory for the question with y
 
 Create ckne-egress-revision-main for app=exporter in ckne-egress-revision only. Send target A (/32) through node01, explicitly selecting the secondary IP already assigned to legacy0. Do not edit node interfaces. Verify the source address; target B and other controlplane pods remain unreachable.
 
+## Documentation — exam-style references
+
+- [Selecting source pods](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Selection of the egress network interface](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selection-of-the-egress-network-interface)
+- [Testing and verifying the setup](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#verify-the-setup)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
