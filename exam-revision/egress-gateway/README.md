@@ -13,7 +13,7 @@ Original learning exercises. Difficulty and time limits are estimates, not offic
 
 ## KillerCoda playground (preferred for CKNE)
 
-Open [KillerCoda CKNE](https://killercoda.com/course/ckne) and select **Playground Cilium Egress Gateway**. This is the existing two-node environment; do not install Kind in it. The standalone setup below is a separate alternative. Every numbered QUESTION.md page now contains the exact playground link, one paste-ready command for that question, its KillerCoda-specific requirements, checker and cleanup. For example, start lab 01 with:
+Open [KillerCoda CKNE](https://killercoda.com/course/ckne) and select **Playground Cilium Egress Gateway**. This is the existing two-node environment; do not install Kind in it. The standalone setup below is a separate alternative. Every numbered QUESTION.md page now contains the exact playground link, one paste-ready command for that question, its KillerCoda-specific requirements, relevant official documentation links, checker and cleanup. The same question-specific references also appear in the generated local QUESTION.md and terminal question output. For example, start lab 01 with:
 
 ```bash
 mkdir -p "$HOME/ckne-egress-killercoda" && cd "$HOME/ckne-egress-killercoda" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/egress-gateway/killercoda.py' -o killercoda.py && python3 killercoda.py setup 1 --yes && cd 01
