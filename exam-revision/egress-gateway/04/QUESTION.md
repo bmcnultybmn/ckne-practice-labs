@@ -18,6 +18,15 @@ After setup, open `cat QUESTION.md` in the lab directory for the question with y
 
 Create ckne-egress-revision-main for app=exporter in ckne-egress-revision. Route the entire legacy network 172.31.0.0/24 via node01 interface legacy0 except target B (/32). Do not narrow the destination to target A. A must work; B and unselected controlplane pods must remain unreachable.
 
+## Documentation — exam-style references
+
+- [Selecting source pods](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods)
+- [Selecting the destination](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Example Egress Gateway policy](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#example-policy)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
