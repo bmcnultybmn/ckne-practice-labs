@@ -18,6 +18,16 @@ After setup, open `cat QUESTION.md` in the lab directory for the question with y
 
 Create two policies. ckne-egress-revision-main selects exporter AND reporter in ckne-egress-revision (two separate pod selectors) for target A (/32) via node01, using the secondary IP. ckne-egress-revision-other selects only exporter in ckne-egress-revision-other for target B (/32) via node01, using the bridge primary IP explicitly. Cross-target and unrelated controlplane traffic remains unreachable. Save both BPF maps to evidence.txt. The original Kind lab remains the two-physical-gateway exercise.
 
+## Documentation — exam-style references
+
+- [Policy metadata and namespace scope](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#metadata)
+- [Selecting source pods](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods)
+- [Selecting the destination](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination)
+- [Selecting and configuring the gateway node](https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node)
+- [Cilium BPF egress map command](https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/)
+
+Use these public vendor references during practice; check the current exam's permitted resources separately.
+
 ## Verify and finish
 
 ```bash
