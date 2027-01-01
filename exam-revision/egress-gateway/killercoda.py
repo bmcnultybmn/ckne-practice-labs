@@ -193,6 +193,16 @@ QUESTIONS = {
 }
 
 
+DOC_REFERENCES = {
+    1: [["Selecting source pods","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods"],["Selecting the destination","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Example Egress Gateway policy","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#example-policy"]],
+    2: [["Selecting source pods","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Selection of the egress network interface","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selection-of-the-egress-network-interface"],["Testing and verifying the setup","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#verify-the-setup"]],
+    3: [["Enable Egress Gateway and prerequisites","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#enable-egress-gateway"],["Selecting the destination","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Cilium BPF egress map command","https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/"]],
+    4: [["Selecting source pods","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods"],["Selecting the destination","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Example Egress Gateway policy","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#example-policy"]],
+    5: [["Selecting source pods","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Troubleshooting Egress Gateway","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#troubleshooting"],["Cilium BPF egress map command","https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/"]],
+    6: [["Policy metadata and namespace scope","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#metadata"],["Selecting source pods","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-source-pods"],["Selecting the destination","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-the-destination"],["Selecting and configuring the gateway node","https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/#selecting-and-configuring-the-gateway-node"],["Cilium BPF egress map command","https://docs.cilium.io/en/stable/cmdref/cilium-dbg_bpf_egress_list/"]],
+}
+
+
 def question_md(q, s):
     title, minutes, task = QUESTIONS[q]
     target_a, target_b = s['targets']
@@ -221,6 +231,9 @@ def question_md(q, s):
             f'- Unrelated pod to http://{target_a}/: fails.',
             '',
         ])
+    lines.extend(['## Documentation — exam-style references', ''])
+    lines.extend(f'- [{label}]({url})' for label, url in DOC_REFERENCES[q])
+    lines.extend(['', 'Use these public vendor references during practice; check the current exam\'s permitted resources separately.', ''])
     lines.extend(['Run bash check.sh after completing the task.',
                   'Solutions: bash solution.sh only after attempting.',
                   'Cleanup: bash cleanup.sh --yes.'])
