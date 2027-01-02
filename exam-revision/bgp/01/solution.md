@@ -1,6 +1,6 @@
 # Solution
 
-Read only after attempting. Use the addresses in `environment.json`; substitute the printed real worker hostname and peer IP below. Apply these resources with `kubectl apply -f bgp.yaml`.
+Read only after attempting. Use the addresses in `environment.json`; substitute the printed real selected node hostname and peer IP and TCP port below. Apply these resources with `kubectl apply -f bgp.yaml`.
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -10,7 +10,7 @@ metadata:
 spec:
   nodeSelector:
     matchLabels:
-      kubernetes.io/hostname: WORKER_HOSTNAME
+      kubernetes.io/hostname: NODE_HOSTNAME
   bgpInstances:
   - name: edge
     localASN: 65001
@@ -27,7 +27,7 @@ metadata:
   name: ckne-bgp-peer
 spec:
   transport:
-    peerPort: 1179
+    peerPort: ROUTER_PORT
   ebgpMultihop: 3
   families:
   - afi: ipv4
