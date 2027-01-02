@@ -26,8 +26,8 @@ def obj(kind,name,spec=None,labels=None):
     return {"apiVersion":"apps/v1" if kind=="Deployment" else "v1","kind":kind,"metadata":{"name":name,"namespace":NS,**({"labels":labels} if labels else {})},**({"spec":spec} if spec is not None else {})}
 def cfg(e,asn=65000):
     return cr("CiliumBGPClusterConfig",ROUTER,{"nodeSelector":{"matchLabels":{"kubernetes.io/hostname":e["hostname"]}},"bgpInstances":[{"name":"edge","localASN":65001,"peers":[{"name":"frr","peerAddress":e["routerIP"],"peerASN":asn,"peerConfigRef":{"name":PEER}}]}]})
-def peer():
-    return cr("CiliumBGPPeerConfig",PEER,{"transport":{"peerPort":PORT},"ebgpMultihop":3,"families":[{"afi":"ipv4","safi":"unicast","advertisements":{"matchLabels":{"advertise":"ckne-bgp"}}}]})
+def peer(e):
+    return cr("CiliumBGPPeerConfig",PEER,{"transport":{"peerPort":e["routerPort"]},"ebgpMultihop":3,"families":[{"afi":"ipv4","safi":"unicast","advertisements":{"matchLabels":{"advertise":"ckne-bgp"}}}]})
 def adv(exposure=None,pod=False):
     selector={"lab":NS}
     if exposure: selector["exposure"]=exposure
@@ -45,7 +45,7 @@ def wait_for(fn,seconds=90):
     return False
 def established(e):
     data=json.loads(frr("show bgp ipv4 unicast summary json"))
-    return data.get("ipv4Unicast",{}).get("peers",{}).get(e["workerIP"],{}).get("state","").lower()=="established"
+    return data.get("ipv4Unicast",{}).get("peers",{}).get(e["bgpSourceIP"],{}).get("state","").lower()=="established"
 def routes():
     return set(json.loads(frr("show bgp ipv4 unicast json")).get("routes",{}))
 def ip_of(n):
@@ -55,16 +55,28 @@ def discover():
     cp=next((n for n in nodes if "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"] or "node-role.kubernetes.io/master" in n["metadata"]["labels"] or n["metadata"]["name"]=="controlplane"),None)
     if cp is None: raise RuntimeError("Cannot identify controlplane. Run kubectl get nodes --show-labels.")
     worker=next((n for n in nodes if n["metadata"]["name"]!=cp["metadata"]["name"]),None)
-    if worker is None: raise RuntimeError("This lab expects two Kubernetes nodes; found only "+cp["metadata"]["name"]+". Run kubectl get nodes -o wide.")
+    single=worker is None
+    if single: worker=cp
     name=worker["metadata"]["name"]
     podcidrs=get("ciliumnode",name)["spec"].get("ipam",{}).get("podCIDRs",[]) or worker["spec"].get("podCIDRs",[]) or [worker["spec"].get("podCIDR","")]
     podcidr=next((x for x in podcidrs if x and ipaddress.ip_network(x).version==4),None)
-    if not podcidr: raise RuntimeError("No IPv4 PodCIDR for worker; use the standard BGP playground.")
-    return {"node":name,"hostname":worker["metadata"]["labels"]["kubernetes.io/hostname"],"workerIP":ip_of(worker),"routerIP":ip_of(cp),"routerPort":PORT,"localASN":65001,"peerASN":65000,"publicVIP":PUBLIC,"privateVIP":PRIVATE,"workerPodCIDR":podcidr}
+    if not podcidr: raise RuntimeError("No IPv4 PodCIDR for selected node; inspect kubectl get ciliumnode -o yaml.")
+    return {"singleNode":single,"node":name,"hostname":worker["metadata"]["labels"]["kubernetes.io/hostname"],"nodeIP":ip_of(worker),"bgpSourceIP":ip_of(worker),"routerIP":ip_of(cp),"routerPort":179 if single else PORT,"localASN":65001,"peerASN":65000,"publicVIP":PUBLIC,"privateVIP":PRIVATE,"nodePodCIDR":podcidr}
 def start_router(e):
     d=ROOT/"router-config"; d.mkdir(exist_ok=True)
-    # Use the known image; isolated bridge network, publish only the lab port.
-    daemons=run("docker","run","--rm","--entrypoint","cat",IMAGE,"/etc/frr/daemons").stdout
+    # Prefer the playground\'s installed FRR image to avoid a new pull.
+    images=run("docker","ps","--format","{{.Image}}").stdout.splitlines()
+    image=next((x for x in images if "frr" in x.lower()),IMAGE)
+    netargs=[]
+    if e["singleNode"]:
+        network="ckne-bgp-net"
+        run("docker","network","create",network)
+        n=json.loads(run("docker","network","inspect",network).stdout)[0]
+        e["bgpSourceIP"]=next(c["Gateway"] for c in (n["IPAM"]["Config"] or []) if c.get("Gateway") and ":" not in c["Gateway"])
+        netargs=["--network",network]
+    else:
+        netargs=["-p",f"{e['routerIP']}:{PORT}:179"]
+    daemons=run("docker","run","--rm","--entrypoint","cat",image,"/etc/frr/daemons").stdout
     daemons,n=re.subn(r"(?m)^bgpd=no\s*$","bgpd=yes",daemons)
     if not n and "bgpd=yes" not in daemons: raise RuntimeError("FRR image does not have a bgpd daemon option")
     (d/"daemons").write_text(daemons)
@@ -75,16 +87,20 @@ log stdout
 router bgp 65000
  bgp router-id 192.0.2.1
  no bgp ebgp-requires-policy
- neighbor {e['workerIP']} remote-as 65001
- neighbor {e['workerIP']} ebgp-multihop 3
- neighbor {e['workerIP']} passive
+ neighbor {e['bgpSourceIP']} remote-as 65001
+ neighbor {e['bgpSourceIP']} ebgp-multihop 3
+ neighbor {e['bgpSourceIP']} passive
  address-family ipv4 unicast
-  neighbor {e['workerIP']} activate
+  neighbor {e['bgpSourceIP']} activate
  exit-address-family
 !
 """)
     for p in d.iterdir(): p.chmod(0o644)
-    run("docker","run","-d","--name",ROUTER,"--label","ckne-bgp=true","--cap-add","NET_ADMIN","--cap-add","NET_RAW","--cap-add","SYS_ADMIN","-p",f"{e['routerIP']}:{PORT}:179",*[a for p in d.iterdir() for a in ("-v",f"{p}:/etc/frr/{p.name}:ro")],IMAGE)
+    run("docker","run","-d","--name",ROUTER,"--label","ckne-bgp=true","--cap-add","NET_ADMIN","--cap-add","NET_RAW","--cap-add","SYS_ADMIN",*netargs,*[a for p in d.iterdir() for a in ("-v",f"{p}:/etc/frr/{p.name}:ro")],image)
+    if e["singleNode"]:
+        info=json.loads(run("docker","inspect",ROUTER).stdout)[0]
+        e["routerIP"]=info["NetworkSettings"]["Networks"]["ckne-bgp-net"]["IPAddress"]
+        if not e["routerIP"]: raise RuntimeError("FRR container has no bridge IPv4 address")
     if not wait_for(lambda: "router bgp 65000" in frr("show running-config"),45):
         raise RuntimeError("FRR did not start. Inspect docker logs "+ROUTER)
 def setup(q):
@@ -96,13 +112,14 @@ def setup(q):
     if run("kubectl","get","ns",NS,check=False).returncode==0 or run("docker","inspect",ROUTER,check=False).returncode==0:
         raise RuntimeError("Lab already exists; use a fresh playground.")
     e=discover()
-    # Persist actual scenario values before doing work; users need not guess addresses.
+    print("Starting isolated FRR router...",flush=True)
+    start_router(e)
+    # Persist actual router address and port after starting the container.
     (ROOT/"environment.json").write_text(json.dumps(e,indent=2)+"\n")
     print(json.dumps(e,indent=2),flush=True)
-    start_router(e)
     k("create","namespace",NS)
     apply(cr("CiliumLoadBalancerIPPool",POOL,{"blocks":[{"start":PUBLIC,"stop":"198.18.42.19"}],"serviceSelector":{"matchLabels":{"lab":NS}}}))
-    apply(obj("Deployment","web",{"replicas":1,"selector":{"matchLabels":{"app":"web"}},"template":{"metadata":{"labels":{"app":"web"}},"spec":{"nodeSelector":{"kubernetes.io/hostname":e["hostname"]},"containers":[{"name":"web","image":"nginx:alpine","ports":[{"containerPort":80}]}]}}}))
+    apply(obj("Deployment","web",{"replicas":1,"selector":{"matchLabels":{"app":"web"}},"template":{"metadata":{"labels":{"app":"web"}},"spec":{"nodeSelector":{"kubernetes.io/hostname":e["hostname"]},"tolerations":[{"key":"node-role.kubernetes.io/control-plane","operator":"Exists"},{"key":"node-role.kubernetes.io/master","operator":"Exists"}],"containers":[{"name":"web","image":"nginx:alpine","ports":[{"containerPort":80}]}]}}}))
     for name,address in [("public",PUBLIC),("private",PRIVATE)]:
         svc=obj("Service",name,{"type":"LoadBalancer","loadBalancerClass":"io.cilium/bgp-control-plane","externalTrafficPolicy":"Cluster","selector":{"app":"web"},"ports":[{"port":80,"targetPort":80}]},{"lab":NS,"exposure":name})
         svc["metadata"]["annotations"]={"lbipam.cilium.io/ips":address}
@@ -113,17 +130,17 @@ def setup(q):
     if not wait_for(lambda: vip("public")==PUBLIC and vip("private")==PRIVATE,60):
         raise RuntimeError("VIP allocation failed; inspect kubectl -n ckne-bgp get svc -o wide and CiliumLoadBalancerIPPool.")
     if q=="02":
-        apply(cfg(e),peer(),adv("private"))
+        apply(cfg(e),peer(e),adv("private"))
         if not wait_for(lambda: established(e) and PRIVATE+"/32" in routes(),120):
             raise RuntimeError("Initial BGP session/private route not ready; inspect cilium bgp peers and docker logs "+ROUTER)
-    if q=="03": apply(cfg(e,65099),peer(),adv())
+    if q=="03": apply(cfg(e,65099),peer(e),adv())
     (ROOT/"question.txt").write_text("Question "+q+"; see QUESTION.md on GitHub.\n")
     print("READY. Actual addresses in environment.json. Start the question timer now.")
 def check(q,e):
     if not wait_for(lambda: established(e),35):
         print("TODO Peering: FRR session is not Established.")
     else: print("PASS Peering: FRR session Established.")
-    pub=PUBLIC+"/32"; priv=PRIVATE+"/32"; pod=e["workerPodCIDR"]
+    pub=PUBLIC+"/32"; priv=PRIVATE+"/32"; pod=e["nodePodCIDR"]
     expected={pub,pod} if q=="03" else {pub}
     wait_for(lambda: routes()==expected,35)
     observed=routes()
@@ -136,7 +153,7 @@ def check(q,e):
     configs=get("ciliumbgpclusterconfigs")["items"]
     nodeconfigs=get("ciliumbgpnodeconfigs")["items"]
     scoped=len(configs)==1 and {n["metadata"]["name"] for n in nodeconfigs}=={e["node"]}
-    print("PASS Worker only" if scoped else "TODO Node scope: inspect CiliumBGPNodeConfig")
+    print("PASS Selected node only" if scoped else "TODO Node scope: inspect CiliumBGPNodeConfig")
     return 0 if ok and observed==expected and scoped else 1
 def main():
     p=argparse.ArgumentParser()
