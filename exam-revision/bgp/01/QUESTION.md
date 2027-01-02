@@ -10,13 +10,13 @@ Open [KillerCoda CKNE](https://killercoda.com/course/ckne) → **Playground Cili
 mkdir -p "$HOME/ckne-bgp/01" && cd "$HOME/ckne-bgp/01" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/bgp/lab.py' -o lab.py && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/bgp/01/QUESTION.md' -o QUESTION.md && python3 lab.py setup 01 --yes
 ```
 
-Wait for READY. Setup uses a dedicated FRR container on the controlplane, exposed on TCP 1179, to avoid interfering with the playground's own external router. It checks BGP is already enabled and refuses existing ClusterConfigs. It creates two LoadBalancer Services. Actual node name, hostname, peer IP, ASNs and worker Pod CIDR are in `environment.json`. If BLOCKED, don't start the timer; read the error. A new playground is needed for each question.
+Wait for READY. Setup uses a dedicated FRR container on the controlplane, exposed on its Docker IP and TCP 179 in a single-node playground (or controlplane TCP 1179 in a two-node playground), to avoid interfering with the playground's own external router. It checks BGP is already enabled and refuses existing ClusterConfigs. It creates two LoadBalancer Services. Actual node name, hostname, peer IP, TCP port, ASNs and selected node Pod CIDR are in `environment.json`. On the single-node playground, the selected node is `controlplane`. If BLOCKED, don't start the timer; read the error. A new playground is needed for each question.
 
 ## Task
 
 The lab provides an external FRR router (AS 65000) and two LoadBalancer Services. No Cilium BGP resources have been created for you.
 
-1. Establish an IPv4 unicast eBGP session **only on the worker node** using local AS **65001** and remote AS **65000**. Use the actual peer IP and worker hostname in `environment.json`. The router listens on TCP **1179**, and the lab requires eBGP multihop TTL **3**.
+1. Establish an IPv4 unicast eBGP session **only on the selected node** using local AS **65001** and remote AS **65000**. Use the actual peer IP and selected node hostname in `environment.json`. The router listens on TCP port **routerPort** from `environment.json`, and the lab requires eBGP multihop TTL **3**.
 2. Create the required Cilium BGP resources named `ckne-bgp-router` (ClusterConfig), `ckne-bgp-peer` (PeerConfig), and `ckne-bgp-adv` (Advertisement). Select the advertisement with label `advertise: ckne-bgp`.
 3. Advertise only the LoadBalancer IP of Service `public` in namespace `ckne-bgp` (label `exposure: public`). Do not advertise the private VIP, ClusterIPs or Pod CIDRs.
 4. Verify the session is Established and the router learned exactly **198.18.42.10/32**.
