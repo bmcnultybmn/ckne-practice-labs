@@ -1,6 +1,6 @@
 # Solution
 
-Read only after attempting. Use the addresses in `environment.json`; substitute the printed real worker hostname and peer IP below. Apply these resources with `kubectl apply -f bgp.yaml`.
+Read only after attempting. Use the addresses in `environment.json`; substitute the printed real selected node hostname and peer IP and TCP port below. Apply these resources with `kubectl apply -f bgp.yaml`.
 
 The existing advertisement selects `exposure: private`. Change it to `public` (leave the session intact).
 
