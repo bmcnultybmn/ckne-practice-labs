@@ -10,11 +10,11 @@ Open [KillerCoda CKNE](https://killercoda.com/course/ckne) → **Playground Cili
 mkdir -p "$HOME/ckne-bgp/02" && cd "$HOME/ckne-bgp/02" && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/bgp/lab.py' -o lab.py && curl -fsSL 'https://raw.githubusercontent.com/bmcnultybmn/ckne-practice-labs/main/exam-revision/bgp/02/QUESTION.md' -o QUESTION.md && python3 lab.py setup 02 --yes
 ```
 
-Wait for READY. Setup uses a dedicated FRR container on the controlplane, exposed on TCP 1179, to avoid interfering with the playground's own external router. It checks BGP is already enabled and refuses existing ClusterConfigs. It creates two LoadBalancer Services. Actual node name, hostname, peer IP, ASNs and worker Pod CIDR are in `environment.json`. If BLOCKED, don't start the timer; read the error. A new playground is needed for each question.
+Wait for READY. Setup uses a dedicated FRR container on the controlplane, exposed on its Docker IP and TCP 179 in a single-node playground (or controlplane TCP 1179 in a two-node playground), to avoid interfering with the playground's own external router. It checks BGP is already enabled and refuses existing ClusterConfigs. It creates two LoadBalancer Services. Actual node name, hostname, peer IP, TCP port, ASNs and selected node Pod CIDR are in `environment.json`. On the single-node playground, the selected node is `controlplane`. If BLOCKED, don't start the timer; read the error. A new playground is needed for each question.
 
 ## Task
 
-The BGP session is already established on the worker and the external router receives the wrong VIP.
+The BGP session is already established on the selected node and the external router receives the wrong VIP.
 
 1. Inspect the BGP peers, advertised routes and existing Cilium BGP resources. Identify why the private service is being advertised instead of the public one.
 2. Correct the existing configuration so that **only** the public LoadBalancer IP (198.18.42.10) is advertised. The private VIP (198.18.42.11) must be withdrawn. Do not advertise ClusterIPs or Pod CIDRs.
