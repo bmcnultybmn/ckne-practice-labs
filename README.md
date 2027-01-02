@@ -14,6 +14,8 @@
 
 [Maglev — four progressive exercises](exam-revision/maglev/README.md): one easy lab and three exam-style labs, with one-command KillerCoda setup and separate solutions.
 
+[BGP — three exam-style exercises](exam-revision/bgp/README.md): eBGP peering, selective advertisements and troubleshooting, with one-command KillerCoda setup.
+
 ## DNS troubleshooting coursework
 
 **[12 progressive DNS labs](coursework/dns/README.md).** Start with resolver inspection, then Service DNS, CoreDNS, headless Services, network policy and multi-fault exam-style recovery. Reuse the standard Kubernetes playground.
