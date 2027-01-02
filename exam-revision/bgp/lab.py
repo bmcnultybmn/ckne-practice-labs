@@ -52,8 +52,10 @@ def ip_of(n):
     return next(x["address"] for x in n["status"]["addresses"] if x["type"]=="InternalIP" and ":" not in x["address"])
 def discover():
     nodes=get("nodes")["items"]
-    cp=next(n for n in nodes if "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"])
-    worker=next(n for n in nodes if n["metadata"]["name"]!=cp["metadata"]["name"])
+    cp=next((n for n in nodes if "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"] or "node-role.kubernetes.io/master" in n["metadata"]["labels"] or n["metadata"]["name"]=="controlplane"),None)
+    if cp is None: raise RuntimeError("Cannot identify controlplane. Run kubectl get nodes --show-labels.")
+    worker=next((n for n in nodes if n["metadata"]["name"]!=cp["metadata"]["name"]),None)
+    if worker is None: raise RuntimeError("This lab expects two Kubernetes nodes; found only "+cp["metadata"]["name"]+". Run kubectl get nodes -o wide.")
     name=worker["metadata"]["name"]
     podcidrs=get("ciliumnode",name)["spec"].get("ipam",{}).get("podCIDRs",[]) or worker["spec"].get("podCIDRs",[]) or [worker["spec"].get("podCIDR","")]
     podcidr=next((x for x in podcidrs if x and ipaddress.ip_network(x).version==4),None)
@@ -153,4 +155,4 @@ def main():
 if __name__=="__main__":
     try: sys.exit(main())
     except (RuntimeError,ValueError,KeyError,StopIteration,IndexError,subprocess.TimeoutExpired,OSError) as exc:
-        print("BLOCKED:",exc,file=sys.stderr); sys.exit(2)
+        print("BLOCKED:",str(exc) or type(exc).__name__,file=sys.stderr); sys.exit(2)
