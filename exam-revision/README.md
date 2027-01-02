@@ -8,6 +8,7 @@ Original timed practice questions, not real CKNE exam materials. Designed for a 
 | [18 — conntrack evidence](18-conntrack/QUESTION.md) | Connection tracking | 20 min |
 | [19 — tcpdump receiver](19-tcpdump/QUESTION.md) | Packet capture and IP correlation | 25 min |
 | [Maglev — four labs](maglev/README.md) | Global hashing, per-Service selection, table tuning and recovery | 5–18 min each |
+| [BGP — three labs](bgp/README.md) | Peering, selective Service advertisements and troubleshooting | 12–20 min each |
 
 **Maglev:** each numbered question page has its own one-command KillerCoda setup. Follow that page instead of the general setup below.
 
